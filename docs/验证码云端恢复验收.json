@@ -1,0 +1,48 @@
+{
+  "checked_at_utc": "2026-11-23T13:59:39.743Z",
+  "passed": true,
+  "url": "https://1.15.57.131",
+  "root_cause": "Nginx active while jianxin API and MySQL were stopped; public API returned 502",
+  "repair": "Started existing mysql and jianxin services; release 20261122-132705 retained",
+  "certificate_sha256": "a535198bbcb07f5df04d5a1b4c244baeb63903749d06b7da3b5b1f244722cadf",
+  "services": {
+    "mysql": "active",
+    "jianxin": "active",
+    "nginx": "active",
+    "fail2ban": "active"
+  },
+  "release_changed": false,
+  "schema_migrated": false,
+  "credentials_used": false,
+  "external_mail_sent": false,
+  "browser_checks": [
+    {
+      "viewport": "desktop",
+      "initial_status": 200,
+      "refreshed_status": 200,
+      "png_decoded": true,
+      "dimensions": [
+        220,
+        70
+      ],
+      "fresh_challenge": true,
+      "page_errors": 0,
+      "screenshot": "docs/screenshots/captcha-cloud-restored-desktop.png"
+    },
+    {
+      "viewport": "mobile",
+      "initial_status": 200,
+      "refreshed_status": 200,
+      "png_decoded": true,
+      "dimensions": [
+        220,
+        70
+      ],
+      "fresh_challenge": true,
+      "page_errors": 0,
+      "screenshot": "docs/screenshots/captcha-cloud-restored-mobile.png"
+    }
+  ],
+  "checked_at": "2026-11-23T22:01:18.777550+08:00",
+  "timezone": "Asia/Shanghai"
+}

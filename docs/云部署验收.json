@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-19",
+  "timezone": "Asia/Shanghai",
+  "server": "ubuntu@1.15.57.131",
+  "release": "20261208-142839",
+  "deployment": "running: Ant Design Vue and unslop frontend published; backend from 20261123-222931 retained without restart",
+  "database": "independent MySQL8; migration006, ten tables; original nine-table columns hash verified before/after",
+  "local_database_or_credentials_uploaded": false,
+  "cloud_external_bindings": 0,
+  "services": {
+    "jianxin": "active and enabled",
+    "nginx": "active and enabled",
+    "mysql": "active and enabled"
+  },
+  "access": "public HTTPS home, health and CAPTCHA200; desktop/mobile updated UI and PNG refresh verified",
+  "tunnel_entrypoints": "访问云端.cmd and 关闭云端隧道.cmd; stop/start/reuse checks passed, exact SSH owner checked",
+  "tunnel_currently_running": false,
+  "tls": {
+    "kind": "self-signed IP certificate",
+    "sha256_fingerprint": "A5:35:19:8B:BC:B0:7F:5D:F0:4D:5A:1B:4C:24:4B:AE:B6:39:03:74:9D:06:B7:DA:3B:5B:1F:24:47:22:CA:DF",
+    "public_certificate": "docs/cloud-server.crt",
+    "pinned_curl_check": "passed directly over public443 with --cacert docs/cloud-server.crt; IP SAN matches",
+    "browser_trust": "self-signed certificate still needs browser trust confirmation; direct IP matches certificate SAN"
+  },
+  "verified": [
+    "code-only upload allowlist and SHA256 manifest",
+    "Java21 running earlier tested JAR; fresh frontend build",
+    "cloud JPA schema validation with DML-only account",
+    "real SMTP A->B and HTTP B->A",
+    "attachment byte SHA256, draft/removal, HTML-only links, idempotence and ownership",
+    "desktop compose/mail/link/download and mobile contacts/avatar without overflow",
+    "MySQL/backend/Nginx restart preserves mail, session and attachment hash",
+    "coordinated backup restored into isolated new database; 9 table hashes and 5 data files equal",
+    "QQ SMTP465 and IMAP993 TLS1.3 chain/hostname checks",
+    "no real external mailbox authentication or test mail"
+  ],
+  "local_runtime": "Business services not started by this deployment; temporary18517 frontend preview stopped after validation",
+  "limits": "self-signed certificate; cloud WAF/DDoS, SSH cloud IP allowlist and alerting pending; scope docs/安全整改验收.json",
+  "guide": "docs/云服务器部署与运维.md",
+  "public_https": {
+    "verified": true,
+    "health_status": 200,
+    "http_redirect": 308,
+    "redirect_target": "https://1.15.57.131/",
+    "browser": "login page/static resources/secure context/health passed; no page/request errors; self-signed exception confined to test context",
+    "scope": "current2026-12-08 verification; original self-signed IP certificate retained"
+  },
+  "initial_release": "20261119-211913",
+  "updated_date": "2026-12-08",
+  "security_report": "docs/安全整改验收.json",
+  "temporary_public_resume": {
+    "date": "2026-11-22",
+    "user_authorized": true,
+    "release": "20261122-132705",
+    "services": "jianxin/nginx/mysql/fail2ban active",
+    "public_checks": "pinned HTTPS health200/status=ok, home200, PNG captcha ready",
+    "firewall_changed_by_agent": false,
+    "url": "https://1.15.57.131/",
+    "certificate": "self-signed; public CA trust still pending",
+    "shutdown": {
+      "date": "2026-11-22",
+      "user_requested": true,
+      "services": "jianxin/nginx/mysql stopped",
+      "fail2ban": "left active",
+      "tunnel": "stopped"
+    }
+  },
+  "captcha_recovery": {
+    "date": "2026-11-23",
+    "services": "jianxin/nginx/mysql/fail2ban active",
+    "before": "nginx active; jianxin/mysql inactive; captcha502",
+    "evidence": "docs/验证码云端恢复验收.json",
+    "release_changed": false
+  },
+  "super_admin": {
+    "email": "sysroot@campus.test",
+    "role": "SUPER_ADMIN",
+    "normal_login_and_dashboard_verified": true,
+    "password_in_report": false,
+    "evidence": "docs/超管云端创建验收.json"
+  },
+  "frontend_release": {
+    "release": "20261208-142839",
+    "scope": "frontend-only",
+    "previous_release": "20261123-222931",
+    "backup": "/var/backups/jianxin/frontend-20261208-142839",
+    "services_restarted": false,
+    "database_migrated": false,
+    "evidence": "docs/前端云端发布验收.json",
+    "public_browser_checks": "desktop and mobile passed; no authenticated login or outgoing mail"
+  }
+}

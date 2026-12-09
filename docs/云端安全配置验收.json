@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "captcha_probes": 35,
+  "sequential_not_load_test": true,
+  "responses": {
+    "200:json": 20,
+    "429:json": 1,
+    "429:html": 14
+  },
+  "forged_forwarded_headers_bypass": false,
+  "mysql_app_dml_only": true,
+  "private_file_permissions": {
+    "/etc/jianxin/app.env": "0o600",
+    "/etc/jianxin/tls/server.key": "0o600",
+    "/opt/jianxin/data/mail-secret.key": "0o600"
+  },
+  "api_smtp_mysql_loopback": true,
+  "fail2ban": "active",
+  "public_firewall": "not changed; cloud console rules remain user controlled"
+}

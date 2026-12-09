@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "scope": "cloud Nginx HTTPS through verified SSH tunnel; fresh MySQL, no local user data",
+  "desktop": "login, compose, sent result, mail body safe link, attachment exact bytes, contacts avatar",
+  "mobile": "account entry and no horizontal overflow",
+  "restart": "MySQL+backend+Nginx restart; sessions, mail and attachment hash preserved",
+  "browserErrors": [],
+  "attachment_sha256": "093679a3822a126234899a7844d559e7954f987bf5353bd6eb96f2ec09672156",
+  "screenshots": [
+    "docs/screenshots/cloud-inbox-desktop.png",
+    "docs/screenshots/cloud-contacts-mobile.png"
+  ],
+  "cleanup": "browser test accounts deactivated and sessions revoked; fictional messages retained",
+  "tls": "self-signed IP cert; browser ignores mismatch only in this test context; transport via verified SSH"
+}

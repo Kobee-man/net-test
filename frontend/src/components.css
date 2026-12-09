@@ -1,0 +1,276 @@
+﻿/* Unslop polish. Method: Damir Sokolovsky (@heydamir), CC BY 4.0.
+   https://heydamir.design/unslop */
+:root {
+  --text: #30352f;
+  --secondary: #596158;
+  --muted: #687064;
+  --line: #e3e5df;
+  --surface: #fafaf7;
+  --raised: #f0f2ec;
+  --green: #34483b;
+  --font-ui: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-book: 'SimSun', 'Songti SC', serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-ui);
+  color: var(--text);
+  line-break: strict;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+body { -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font-family: var(--font-ui); }
+h1, h2, h3 { text-wrap: balance; letter-spacing: 0; }
+label { font-size: 14px; gap: 8px; line-height: 1.6; }
+label small, .muted { font-size: 13px; color: var(--secondary); line-height: 1.7; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid #617961; outline-offset: 3px; }
+.button, .text-button, .icon-button, nav button, .mail-item {
+  transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.button { min-height: 40px; padding: 8px 16px; gap: 8px; font-size: 14px; border-radius: 6px; }
+.text-button { font-size: 13px; color: var(--green); padding: 4px; }
+.icon-button { width: 36px; height: 36px; border-radius: 6px; color: var(--secondary); }
+.ant-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ant-btn-primary { box-shadow: none; }
+.ant-btn.button { height: auto; }
+.ant-btn.text-button { height: auto; min-height: 32px; }
+.ant-btn.icon-button { padding: 0; }
+.ant-btn[disabled] { opacity: 1; }
+.ant-btn.primary[disabled] { background: #e9ece6; color: #6e756c; }
+.ant-btn-primary:not(:disabled):hover { background: #445c4b; }
+.ant-input { font-size: 14px; }
+.ant-input:focus { outline: none; }
+.ant-alert, .form-error { font-size: 13px; line-height: 1.7; }
+.ant-alert-message { overflow-wrap: anywhere; }
+.tag { font-size: 12px; color: var(--green); padding: 4px 8px; letter-spacing: 0; }
+
+/* Keep the existing letter illustration and split authentication layout. */
+.auth-layout, .auth-story, .initial-loading { min-height: 100dvh; }
+.auth-story { padding: 48px 9%; background: #eeeee5; }
+.brand { gap: 12px; }
+.brand b { font-family: var(--font-book); }
+.brand-mark { width: 36px; height: 36px; }
+.brand-en { font: 13px/1.6 var(--font-ui); letter-spacing: 0; margin-left: 8px; color: var(--secondary); }
+.auth-headline { padding: 48px 0; }
+.auth-headline h1 { font-family: var(--font-book); line-height: 1.55; margin: 0 0 24px; letter-spacing: 0; }
+.auth-headline p { font-size: 15px; line-height: 1.7; color: var(--secondary); }
+.letter-art { margin: 48px 0 0 32px; }
+.paper small, .stamp { font-size: 12px; color: var(--green); }
+.auth-form-panel { padding: 40px; }
+.auth-form-wrap { max-width: 368px; }
+.auth-form-wrap h2 { font: 600 28px/1.4 var(--font-ui); margin: 0 0 12px; }
+.auth-form-wrap form { gap: 24px; margin-top: 32px; }
+.auth-form-wrap .ant-input { height: 44px; padding: 8px 12px; }
+.auth-form-wrap .auth-submit { justify-content: space-between; min-height: 44px; margin-top: 0; padding: 8px 16px; }
+.auth-switch { margin: 24px 0 32px; font-size: 13px; color: var(--secondary); }
+.auth-switch .ant-btn { padding-inline: 4px; }
+.auth-note { padding-top: 20px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.captcha-row { min-height: 70px; gap: 12px; }
+.captcha-row img { max-width: calc(100% - 88px); object-fit: contain; }
+.captcha-refresh { flex-shrink: 0; font-size: 13px; }
+
+/* Compact navigation; content carries the visual emphasis. */
+.sidebar { width: 232px; padding: 32px 16px 0; background: #f5f5f0; }
+.sidebar .brand { padding-left: 8px; gap: 8px; }
+.brand small { font-size: 12px; color: var(--muted); }
+.sidebar .compose-primary { margin: 32px 0 24px; min-height: 40px; justify-content: flex-start; padding: 8px 16px; }
+.nav-caption { font-size: 12px; letter-spacing: 0; color: var(--muted); margin: 0 0 8px 12px; }
+.sidebar nav { gap: 4px; }
+.sidebar nav button { min-height: 36px; padding: 8px 12px; gap: 12px; font-size: 14px; color: var(--secondary); }
+.sidebar nav button svg { width: 18px; height: 18px; opacity: 1; }
+.sidebar nav button.active { background: #e7ebdf; color: var(--green); font-weight: 500; }
+.sidebar nav button small { font-size: 12px; color: var(--secondary); }
+.nav-separator { margin: 24px 12px; }
+.quiet-note { padding: 24px 8px; font-size: 12px; color: var(--muted); }
+.quiet-note p { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.account-row { padding: 16px 0; gap: 12px; }
+.account-row b { font-size: 13px; margin-bottom: 4px; }
+.account-row small { font-size: 12px; color: var(--muted); }
+.topbar { height: 64px; padding: 0 32px; }
+.topbar .breadcrumb { font-size: 12px; gap: 12px; color: var(--muted); }
+.breadcrumb b { color: var(--secondary); }
+.topbar-date { font: 12px/1.6 var(--font-ui); letter-spacing: 0; color: var(--muted); }
+
+/* One rhythm for sender, subject and preview. */
+.mail-list-pane { width: 376px; background: var(--surface); }
+.list-heading { padding: 32px 24px 0; }
+.list-heading h1 { font: 600 28px/1.4 var(--font-ui); margin: 0; gap: 12px; }
+.list-heading h1 small { font: 13px/1.6 var(--font-ui); background: none; padding: 0; color: var(--muted); }
+.list-subtitle { margin: 12px 24px 16px; font-size: 13px; line-height: 1.7; color: var(--secondary); }
+.list-subtitle.sync-note { margin: 0 24px 24px; font-size: 12px; color: var(--muted); }
+.search-form { margin: 0 24px 16px; min-height: 40px; height: auto; padding: 0 12px; gap: 8px; border: 1px solid var(--line); background: #fff; border-radius: 6px; color: var(--muted); }
+.search-form .ant-input { padding: 8px 0; font-size: 13px; box-shadow: none; }
+.search-form:focus-within { border-color: #617961; outline: 2px solid #617961; outline-offset: 2px; }
+.search-go { font-size: 13px; color: var(--green); }
+.list-filterbar { padding: 0 24px 12px; min-height: 36px; font-size: 12px; color: var(--muted); }
+.list-filterbar .text-button { font-size: 12px; }
+.advanced-filters { padding: 16px 24px; gap: 12px; background: var(--raised); }
+.advanced-filters label { font-size: 12px; gap: 8px; }
+.advanced-filters input { font-size: 13px; padding: 8px; }
+.advanced-filters .button { min-height: 36px; padding: 8px 12px; }
+.mail-open, .draft-item .mail-open { padding: 20px 24px; min-height: 120px; }
+.item-top { gap: 8px; margin-bottom: 8px; }
+.item-top > span { gap: 8px; }
+.item-top b { font-size: 13px; font-weight: 500; max-width: 156px; color: var(--secondary); }
+.item-top time { font: 12px/1.5 var(--font-ui); color: var(--muted); }
+.mail-item h3 { font-size: 14px; line-height: 1.6; margin-bottom: 4px; color: var(--secondary); }
+.mail-item p { font-size: 13px; line-height: 1.7; color: var(--muted); }
+.draft-item small { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.item-star { right: 16px; bottom: 12px; width: 32px; height: 32px; color: var(--muted); }
+.pagination { padding: 12px 24px; font-size: 12px; color: var(--muted); background: var(--surface); }
+.pagination small { font: 12px/1.6 var(--font-ui); }
+.pagination .icon-button { width: 32px; height: 32px; }
+.mail-loading { padding: 24px; border-bottom: 1px solid var(--line); }
+.mail-loading .ant-skeleton { margin-bottom: 24px; }
+.list-empty.ant-empty { padding: 48px 24px; margin: 0; }
+.list-empty .ant-empty-description { color: var(--secondary); font-size: 14px; line-height: 1.7; }
+.list-empty .ant-empty-description small { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+/* Labels recede; the letter stays readable. */
+.reader-toolbar { height: 56px; padding: 0 24px; }
+.reader-toolbar .text-button { font-size: 13px; color: var(--secondary); }
+.message-detail { padding: 32px; max-width: 960px; }
+.message-category { margin-bottom: 20px; }
+.message-detail h2 { font: 600 clamp(22px, 2vw, 28px)/1.5 var(--font-ui); margin-bottom: 24px; }
+.message-sender { padding-bottom: 24px; }
+.message-sender b { font-size: 14px; }
+.message-sender small, .message-sender .recipient-meta, .message-sender time { font-size: 12px; color: var(--muted); }
+.message-sender time { white-space: normal; }
+.message-body { padding: 32px 0; font-size: 15px; line-height: 1.8; color: var(--text); }
+.message-attachments h4 { font-size: 13px; color: var(--secondary); }
+.attachment-download { padding: 12px 16px; gap: 12px; }
+.attachment-download b { font-size: 13px; }
+.attachment-download small { font-size: 12px; color: var(--muted); }
+.file-extension { font-size: 11px; color: var(--green); }
+.message-bottom-actions { margin-top: 32px; }
+.message-bottom-actions .button { font-size: 13px; min-height: 40px; }
+.reader-empty { padding: 48px 24px 80px; background: #fff; }
+.empty-illustration { width: 80px; height: 80px; margin-bottom: 24px; border-radius: 12px; color: var(--green); background: var(--raised); }
+.empty-illustration > span { display: none; }
+.reader-empty h2 { font: 500 22px/1.6 var(--font-ui); letter-spacing: 0; margin: 0 0 12px; }
+.reader-empty p { font-size: 14px; color: var(--secondary); margin-bottom: 24px; }
+.reader-empty .button { font-size: 13px; color: var(--green); }
+.empty-bottom { bottom: 32px; font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.modal-overlay { padding: 24px; background: rgba(26, 30, 26, .32); }
+.compose-dialog { background: #fdfdfa; max-height: calc(100dvh - 48px); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .06); }
+.compose-dialog > header { padding: 20px 24px; }
+.compose-dialog > header h2 { font: 600 22px/1.5 var(--font-ui); margin: 0; }
+.compose-dialog form { padding: 0 24px; }
+.compose-from { gap: 16px; padding: 16px 0; font-size: 13px; color: var(--secondary); }
+.compose-from b { font-size: 13px; color: var(--text); }
+.compose-line { gap: 16px; font-size: 13px; color: var(--secondary); }
+.compose-line > span { min-width: 40px; }
+.compose-line input { padding: 16px 0; font-size: 14px; border-radius: 0; box-shadow: none; }
+.message-editor { padding: 20px 0; min-height: 220px; font-size: 15px; line-height: 1.8; }
+.compose-dialog .editor-toolbar { padding: 8px 0; gap: 8px; }
+.compose-dialog .body-preview { min-height: 220px; padding: 20px 0; font-size: 15px; line-height: 1.8; }
+.compose-dialog footer { padding: 16px 0; gap: 12px; }
+.compose-actions { gap: 16px; }
+.compose-actions .primary { min-height: 40px; padding: 8px 16px; font-size: 14px; }
+.attach-button { font-size: 13px; gap: 8px; color: var(--secondary); }
+.compose-hint { padding-bottom: 16px; gap: 8px 16px; font-size: 12px; line-height: 1.7; color: var(--muted); flex-wrap: wrap; }
+.compose-dialog .attachment-total { font-size: 12px; }
+.compose-dialog .file-chip { font-size: 13px; color: var(--secondary); }
+.compose-dialog .file-chip small { font-size: 12px; }
+.suggestions { left: 56px; }
+.suggestions button { gap: 16px; padding: 12px; font-size: 13px; }
+.suggestions span { font-size: 12px; color: var(--muted); }
+
+/* Account screens share the same type roles and spacing. */
+.utility-page { padding: 32px; }
+.utility-page h1 { font: 600 28px/1.4 var(--font-ui); margin: 0 0 12px; }
+.utility-page h1 span { font: 13px/1.6 var(--font-ui); color: var(--muted); margin-left: 16px; }
+.contact-form { gap: 16px; margin: 32px 0; padding: 24px 0; }
+.contact-grid { gap: 16px; }
+.contact-card { border-radius: 6px; background: var(--surface); padding: 24px; gap: 12px; }
+.contact-card b { font-size: 14px; font-weight: 500; }
+.contact-card small { font-size: 13px; margin-top: 8px; color: var(--muted); }
+.contact-actions { gap: 12px; padding-top: 12px; }
+.contact-actions .text-button { font-size: 13px; }
+.section-empty { font-size: 14px; color: var(--muted); padding: 48px 0; }
+.settings-section { gap: 20px; margin-top: 32px; padding-top: 24px; }
+.settings-section h2 { font-size: 16px; }
+.contact-form .ant-input, .settings-section .ant-input { min-height: 40px; }
+.external-settings .ant-select { width: 100%; }
+.provider-field { display: grid; gap: 8px; width: 100%; max-width: 390px; }
+.external-settings .ant-select-selector { align-items: center; }
+.external-settings .binding-card { padding: 20px 0; }
+.binding-card .binding-actions { gap: 8px; }
+.settings-page .profile-identity p { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.danger-section p { font-size: 13px; color: var(--secondary); }
+.account-space .account-space-identity { gap: 24px; margin: 32px 0; padding-bottom: 32px; }
+.account-space .account-space-identity p { font-size: 14px; color: var(--secondary); }
+.account-space .account-space-links button { padding: 20px 0; color: var(--text); }
+.account-space .account-space-links small { font-size: 13px; color: var(--muted); }
+.account-session { margin-top: 32px; }
+.toast-message { padding: 12px 20px; font-size: 13px; line-height: 1.7; bottom: 24px; }
+.auth-form-wrap, .message-detail, .utility-page { animation: none; }
+
+@media (max-width: 1100px) and (min-width: 561px) {
+  .sidebar { width: 184px; padding-inline: 12px; }
+  .mail-list-pane { width: 336px; }
+  .sidebar .brand small { display: none; }
+  .item-top b { max-width: 120px; }
+  .message-detail { padding: 24px; }
+}
+@media (max-width: 850px) and (min-width: 561px) { .mail-list-pane { width: 100%; } }
+@media (max-width: 560px) {
+  .auth-story { min-height: auto; padding: 24px; }
+  .auth-headline { padding: 24px 0 0; }
+  .auth-headline h1 { font-size: 26px; line-height: 1.5; margin: 0; }
+  .auth-form-panel { padding: 32px 24px; }
+  .auth-form-wrap { max-width: none; }
+  .auth-form-wrap h2 { font-size: 24px; }
+  .auth-form-wrap form { margin-top: 24px; gap: 20px; }
+  .auth-switch { margin: 20px 0 24px; }
+  .workspace { padding-bottom: 72px; }
+  .sidebar { width: 100%; height: 72px; padding: 8px 4px; }
+  .sidebar .compose-primary { margin: 0; width: 56px; height: 52px; min-height: 52px; padding: 4px; gap: 4px; font-size: 11px; justify-content: center; }
+  .sidebar .compose-primary > span { line-height: 1.5; }
+  .sidebar nav { gap: 0; }
+  .sidebar nav button { min-width: 44px; min-height: 52px; padding: 4px; gap: 4px; font-size: 11px; line-height: 1.5; }
+  .sidebar nav button svg { width: 18px; height: 18px; }
+  .sidebar nav button small { font-size: 11px; background: #f5f5f0; padding: 0 2px; }
+  .topbar { height: 56px; padding: 0 16px; gap: 12px; }
+  .topbar .breadcrumb { font-size: 12px; gap: 8px; }
+  .topbar-date { display: none; }
+  .topbar .mobile-account-button { margin-left: auto; font-size: 12px; padding: 4px; }
+  .mail-list-pane { width: 100%; }
+  .list-heading { padding: 24px 20px 0; }
+  .list-heading h1 { font-size: 26px; }
+  .list-subtitle { margin: 12px 20px 16px; }
+  .list-subtitle.sync-note { margin: 0 20px 20px; }
+  .search-form { margin: 0 20px 16px; }
+  .list-filterbar { padding: 0 20px 12px; }
+  .advanced-filters { padding: 16px 20px; }
+  .mail-open, .draft-item .mail-open { padding: 20px; }
+  .item-top b { max-width: 156px; }
+  .pagination { padding: 12px 20px; }
+  .reader-toolbar { padding: 0 12px; }
+  .reader-toolbar > div { gap: 4px; }
+  .message-detail { padding: 24px 20px; }
+  .message-detail h2 { font-size: 22px; }
+  .message-body { padding: 24px 0; }
+  .modal-overlay { padding: 12px; }
+  .compose-dialog { max-height: calc(100dvh - 24px); border-radius: 12px; }
+  .compose-dialog > header { padding: 16px; }
+  .compose-dialog > header h2 { font-size: 20px; }
+  .compose-dialog form { padding: 0 16px; }
+  .compose-line, .compose-from { gap: 12px; }
+  .compose-line input { padding: 12px 0; font-size: 14px; }
+  .compose-from { padding: 12px 0; }
+  .message-editor, .compose-dialog .body-preview { min-height: 160px; padding: 16px 0; }
+  .compose-dialog .text-button { font-size: 13px; }
+  .compose-actions { gap: 12px; }
+  .compose-actions .primary { padding: 8px 12px; font-size: 13px; }
+  .attach-button { gap: 4px; }
+  .attach-button span { font-size: 12px; }
+  .compose-hint { font-size: 12px; gap: 4px; }
+  .utility-page { padding: 24px 20px; }
+  .utility-page h1 { font-size: 26px; }
+  .contact-form { gap: 16px; margin: 24px 0; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .contact-card { padding: 20px; }
+  .account-space .account-space-identity { gap: 16px; margin: 24px 0; padding-bottom: 24px; }
+  .binding-actions .ant-btn { font-size: 13px; }
+  .toast-message { bottom: 88px; }
+}

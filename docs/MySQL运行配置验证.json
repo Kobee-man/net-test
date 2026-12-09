@@ -1,0 +1,19 @@
+{
+  "database": "MySQL persistent project instance",
+  "settings": [
+    "8.0.45",
+    "utf8mb4",
+    "utf8mb4_0900_bin",
+    "1"
+  ],
+  "application_privileges": [
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE"
+  ],
+  "schema_validation_only": true,
+  "query_plan": "1\tSIMPLE\tmailbox_entries\tNULL\tref\tUKbdoci4ss42vg57kuit5lsd2p2,idx_mailbox_owner_folder_time_id\tidx_mailbox_owner_folder_time_id\t76\tconst,const\t1\t100.00\tBackward index scan",
+  "runtime_h2_driver": false,
+  "existing_mysql80_service_untouched": true
+}

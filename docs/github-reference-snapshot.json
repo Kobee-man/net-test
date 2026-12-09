@@ -1,0 +1,44 @@
+﻿[
+    {
+        "repository":  "apache/james-project",
+        "branch":  "master",
+        "commit":  "611bcacdf26460c8a881c2734d13ea1ea95f11a4",
+        "url":  "https://github.com/apache/james-project/commit/611bcacdf26460c8a881c2734d13ea1ea95f11a4",
+        "purpose":  "research snapshot, not vendored source"
+    },
+    {
+        "repository":  "davidmoten/subethasmtp",
+        "branch":  "master",
+        "commit":  "9938aa7ec68f7bcbe032965a0d9a2b2cc28b5ede",
+        "url":  "https://github.com/davidmoten/subethasmtp/commit/9938aa7ec68f7bcbe032965a0d9a2b2cc28b5ede",
+        "purpose":  "research snapshot, not vendored source"
+    },
+    {
+        "repository":  "eclipse-ee4j/angus-mail",
+        "branch":  "master",
+        "commit":  "d33de7563efdf5a3cb0691994500d6cad8aecafd",
+        "url":  "https://github.com/eclipse-ee4j/angus-mail/commit/d33de7563efdf5a3cb0691994500d6cad8aecafd",
+        "purpose":  "research snapshot, not vendored source"
+    },
+    {
+        "repository":  "greenmail-mail-test/greenmail",
+        "branch":  "master",
+        "commit":  "d2dbf52a8cc5186829b70751a1b281de9643ecf9",
+        "url":  "https://github.com/greenmail-mail-test/greenmail/commit/d2dbf52a8cc5186829b70751a1b281de9643ecf9",
+        "purpose":  "research snapshot, not vendored source"
+    },
+    {
+        "repository":  "roundcube/roundcubemail",
+        "branch":  "master",
+        "commit":  "447b0357d0bc1c158dd5515647a3f75dc0cf7b7b",
+        "url":  "https://github.com/roundcube/roundcubemail/commit/447b0357d0bc1c158dd5515647a3f75dc0cf7b7b",
+        "purpose":  "research snapshot, not vendored source"
+    },
+    {
+        "repository":  "axllent/mailpit",
+        "branch":  "develop",
+        "commit":  "047ded83c9f9647e25f5910cb2d85c9712fcc43f",
+        "url":  "https://github.com/axllent/mailpit/commit/047ded83c9f9647e25f5910cb2d85c9712fcc43f",
+        "purpose":  "research snapshot, not vendored source"
+    }
+]

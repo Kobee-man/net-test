@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "checked_at": "2026-11-23T22:34:25.302195+08:00",
+  "backend_full": {
+    "reported": 57,
+    "passed": 48,
+    "skipped_optional_mysql": 9,
+    "failures": 0
+  },
+  "isolated_mysql": {
+    "passed": 9,
+    "failed": 0,
+    "ddl_mode": "validate",
+    "evidence": "超管MySQL专项验收.json"
+  },
+  "frontend": {
+    "production_build": true,
+    "playwright_passed": 6,
+    "details_views": [
+      "desktop",
+      "mobile"
+    ],
+    "mock_data": true,
+    "screenshots_visually_checked": true
+  },
+  "checks": [
+    "USER/ADMIN403 and unauthenticated401",
+    "bound mailbox ownership isolation",
+    "multiple bindings and safe SMTP/IMAP metadata",
+    "credentials/hash/token/body excluded",
+    "no bindings and empty usage",
+    "invalid/missing user IDs",
+    "load error retry and refresh",
+    "Esc/close and background polling pause",
+    "existing account management and personal space regression"
+  ],
+  "cloud_evidence": "超管用户详情云端验收.json",
+  "cloud_live_bound_mailbox_case": false,
+  "external_mail_sent": false,
+  "local_persistent_services_started": false
+}

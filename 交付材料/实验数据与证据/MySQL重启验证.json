@@ -1,0 +1,45 @@
+{
+  "verified": true,
+  "database": "MySQL 8.0 persistent project instance",
+  "checked_at": "2026-11-18T19:23:16.070459+08:00",
+  "all_tables_equal_after_database_restart": true,
+  "tables": {
+    "delivery_jobs": {
+      "rows": 80,
+      "sha256": "efc9dffcffda7b7e776feaacdd45be8fb2b459f94232b9036f83fcc4dd7707dd"
+    },
+    "login_sessions": {
+      "rows": 72,
+      "sha256": "e9ccbd33e7b0b5acdb76a76903299de7a752593c3f65aeb3a0f107fccd294bda"
+    },
+    "mail_accounts": {
+      "rows": 78,
+      "sha256": "b705c9ca2fbe02736e001add3bf19c85eba356801f58c6bda4cfb29468cdede7"
+    },
+    "mail_attachments": {
+      "rows": 55,
+      "sha256": "f0cf0526359e43c6c8959d94e0163e0e5b553d65969d4f477141266c66516b8e"
+    },
+    "mail_contacts": {
+      "rows": 15,
+      "sha256": "aa15cc14dd4934e7ae5138dfd4115646ef10cc28682205b4e3b9a20530375ccd"
+    },
+    "mail_drafts": {
+      "rows": 23,
+      "sha256": "2d073704d56dea082004e24d66b098acee19c1a61af8d2ecc5d80fd7b6435b76"
+    },
+    "mail_messages": {
+      "rows": 523,
+      "sha256": "dccfe862000d84557cfab7d727cc5ac7fc7f5be4bd245d87a9bf58ff2e1e07eb"
+    },
+    "mailbox_bindings": {
+      "rows": 1,
+      "sha256": "1750ac08fb7c01f0f607e7302c899cd1fa771dae56b1c1d34f53e9ab0c26ecd1"
+    },
+    "mailbox_entries": {
+      "rows": 635,
+      "sha256": "de34c5dd73e13d33ee88204d5af8a9ec0aea1c9765d9ea54937eacb90451477f"
+    }
+  },
+  "scope": "owned database shutdown/restart, complete row output hashes; app stopped"
+}

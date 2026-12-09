@@ -1,0 +1,21 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T19:23:04.504698+08:00",
+  "backup": "D:\\网络系统实践\\data\\mysql-backups\\20261118-192300-780644",
+  "recovered_database": "mail_restore_verify_74d528cd03",
+  "table_hashes_equal": [
+    "delivery_jobs",
+    "login_sessions",
+    "mail_accounts",
+    "mail_attachments",
+    "mail_contacts",
+    "mail_drafts",
+    "mail_messages",
+    "mailbox_bindings",
+    "mailbox_entries"
+  ],
+  "attachment_hashes_equal": 55,
+  "encryption_key_equal": true,
+  "production_database_unchanged": true,
+  "scope": "SQL backup restored to a NEW database on the same owned MySQL instance; no cross-machine recovery claim"
+}

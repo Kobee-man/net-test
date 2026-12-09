@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T19:40:35.608886+08:00",
+  "database": "current persistent MySQL8/JPA validate",
+  "checks": [
+    "real multipart upload",
+    "draft association",
+    "pending removal gives404",
+    "local send/replay returns same job",
+    "body named links preserved",
+    "attachment SHA256 and Content-Disposition",
+    "cross-account attachment404",
+    "draft finished after enqueue",
+    "HTML-only MIME via actual SMTP2525 preserves anchor URL and attachment",
+    "active HTML and tracking images omitted"
+  ],
+  "attachment_sha256": "e45bfbc09d10e9d06e7664c32c00a6629b49660c6b214f4d5485a565aee30bd9",
+  "external_test_emails_sent": false,
+  "cleanup": "fictional test data retained; sessions revoked"
+}

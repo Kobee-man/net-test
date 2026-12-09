@@ -1,0 +1,74 @@
+{
+  "executed_at" : "2026-11-22T05:26:16.320246300Z",
+  "database" : "H2 in-memory 2.3.232",
+  "java" : "25.0.2",
+  "warmup_iterations" : 10,
+  "measured_iterations" : 50,
+  "query_result_cache" : "disabled (QUERY_CACHE_SIZE=0)",
+  "scope" : "Isolated JDBC SQL fixture; not HTTP end-to-end latency, MySQL or production throughput. Same query/results before and after index. LIKE still scans body in the selected mailbox.",
+  "datasets" : [ {
+    "keyword_with_mailbox_index" : {
+      "rows" : 7,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.IDX_MAILBOX_OWNER_FOLDER_TIME: ACCOUNT_ID = CAST(13 AS BIGINT)\n        AND FOLDER = 'INBOX'\n     */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"M\".\"BODY\" LIKE '%protocol 3%')\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 0.2783,
+      "p50_ms" : 0.0904,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' and m.body like '%protocol 3%' order by e.created_at desc limit 25"
+    },
+    "keyword_without_index" : {
+      "rows" : 7,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.ENTRIES.tableScan */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"M\".\"BODY\" LIKE '%protocol 3%')\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 0.4136,
+      "p50_ms" : 0.1772,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' and m.body like '%protocol 3%' order by e.created_at desc limit 25"
+    },
+    "accounts" : 20,
+    "messages" : 1000,
+    "selected_account" : 13,
+    "listing_without_index" : {
+      "rows" : 25,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.ENTRIES.tableScan */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 0.5659,
+      "p50_ms" : 0.3603,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' order by e.created_at desc limit 25"
+    },
+    "listing_with_index" : {
+      "rows" : 25,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.IDX_MAILBOX_OWNER_FOLDER_TIME: ACCOUNT_ID = CAST(13 AS BIGINT)\n        AND FOLDER = 'INBOX'\n     */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 0.2857,
+      "p50_ms" : 0.169,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' order by e.created_at desc limit 25"
+    }
+  }, {
+    "keyword_with_mailbox_index" : {
+      "rows" : 25,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.IDX_MAILBOX_OWNER_FOLDER_TIME: ACCOUNT_ID = CAST(13 AS BIGINT)\n        AND FOLDER = 'INBOX'\n     */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"M\".\"BODY\" LIKE '%protocol 3%')\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 0.6852,
+      "p50_ms" : 0.5071,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' and m.body like '%protocol 3%' order by e.created_at desc limit 25"
+    },
+    "keyword_without_index" : {
+      "rows" : 25,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.ENTRIES.tableScan */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"M\".\"BODY\" LIKE '%protocol 3%')\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 1.3605,
+      "p50_ms" : 1.0025,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' and m.body like '%protocol 3%' order by e.created_at desc limit 25"
+    },
+    "accounts" : 20,
+    "messages" : 10000,
+    "selected_account" : 13,
+    "listing_without_index" : {
+      "rows" : 25,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.ENTRIES.tableScan */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 1.7305,
+      "p50_ms" : 1.2433,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' order by e.created_at desc limit 25"
+    },
+    "listing_with_index" : {
+      "rows" : 25,
+      "explain" : "SELECT\n    \"E\".\"ID\",\n    \"M\".\"SUBJECT\"\nFROM \"PUBLIC\".\"ENTRIES\" \"E\"\n    /* PUBLIC.IDX_MAILBOX_OWNER_FOLDER_TIME: ACCOUNT_ID = CAST(13 AS BIGINT)\n        AND FOLDER = 'INBOX'\n     */\n    /* WHERE (E.ACCOUNT_ID = CAST(13 AS BIGINT))\n        AND (E.FOLDER = 'INBOX')\n    */\nINNER JOIN \"PUBLIC\".\"MESSAGES\" \"M\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = E.MESSAGE_ID */\n    ON 1=1\nWHERE (\"M\".\"ID\" = \"E\".\"MESSAGE_ID\")\n    AND (\"E\".\"ACCOUNT_ID\" = CAST(13 AS BIGINT))\n    AND (\"E\".\"FOLDER\" = 'INBOX')\nORDER BY \"E\".\"CREATED_AT\" DESC\nFETCH FIRST 25 ROWS ONLY",
+      "p95_ms" : 0.5347,
+      "p50_ms" : 0.2573,
+      "sql" : "select e.id,m.subject from entries e join messages m on m.id=e.message_id where e.account_id=13 and e.folder='INBOX' order by e.created_at desc limit 25"
+    }
+  } ]
+}

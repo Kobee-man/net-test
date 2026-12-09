@@ -1,0 +1,11 @@
+{
+  "database": "MySQL persistent project instance",
+  "restart_verified": true,
+  "mail": true,
+  "attachment_sha256": true,
+  "draft": true,
+  "contact": true,
+  "session": true,
+  "idempotent_replay_after_restart": true,
+  "scope": "local development environment"
+}

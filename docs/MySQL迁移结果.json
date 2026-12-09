@@ -1,0 +1,78 @@
+{
+  "verified": true,
+  "source": "H2 offline file",
+  "destination": "MySQL 8.0 persistent instance",
+  "tables": [
+    {
+      "table": "mail_accounts",
+      "rows": 41,
+      "sha256": "6a371d82a84ae7945eb40607e8cc1e7b30eddeca8c6ec3bedf5a2835b441f34e",
+      "equal": true
+    },
+    {
+      "table": "login_sessions",
+      "rows": 42,
+      "sha256": "168b9734b9e77fd6e85a26e9d36ac1ac675a9dc49679f4a8f03108ea179ae12d",
+      "equal": true
+    },
+    {
+      "table": "mail_messages",
+      "rows": 267,
+      "sha256": "03201b041e8e6215674bdb3caaaaf4cab187aedc140edf71a5b182556c1da22a",
+      "equal": true
+    },
+    {
+      "table": "mailbox_entries",
+      "rows": 335,
+      "sha256": "e60a116c160f54585e9e52f05c36c72e653c1d5210b30ddacc94e562d0bc0b33",
+      "equal": true
+    },
+    {
+      "table": "mail_attachments",
+      "rows": 23,
+      "sha256": "90e1550f2e81670bf8155b7a79f193ed9c75bf40d68c9a8ba94c11ab5e63e637",
+      "equal": true
+    },
+    {
+      "table": "mail_drafts",
+      "rows": 14,
+      "sha256": "defddd6da8e7f71c078363fbe372573f49a1497b44ab003c59f34b5822993c28",
+      "equal": true
+    },
+    {
+      "table": "mail_contacts",
+      "rows": 11,
+      "sha256": "644189ef151397c98ac3632b8c20833fa0f4c04719bc7a06b923b9442665bf58",
+      "equal": true
+    },
+    {
+      "table": "delivery_jobs",
+      "rows": 38,
+      "sha256": "922793378b85a88d37d686436583be1111330ffbc75319d08e605a8785c3b9ad",
+      "equal": true
+    },
+    {
+      "table": "mailbox_bindings",
+      "rows": 1,
+      "sha256": "6821c1d760bfd8581e2dacd56b68ccc3e77a021c650c715d92648e4d6a28fa6d",
+      "equal": true
+    }
+  ],
+  "orphan_checks": 9,
+  "orphan_references": 0,
+  "attachments_verified": 23,
+  "attachment_bytes": 2664249,
+  "bindings_decryptable": 1,
+  "timestamps_truncated_to_microseconds": 0,
+  "timestamp_policy": "UTC; sub-microsecond digits truncated to MySQL DATETIME(6) precision",
+  "source_unchanged": true,
+  "single_transaction": true,
+  "migrated_at": "2026-11-18T16:45:14.161872+08:00",
+  "backup": "D:\\网络系统实践\\data\\migration-backup-20261118-164512",
+  "source_sha256": "15b51ad932eaa225457dcadd392cc5590cc2970984ac8d9d9df918b810650119",
+  "all_attachment_file_hashes_verified": 23,
+  "target_port": 54606,
+  "target_database": "mail_system",
+  "collation": "utf8mb4_0900_bin",
+  "existing_mysql_service_untouched": true
+}

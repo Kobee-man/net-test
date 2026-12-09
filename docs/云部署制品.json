@@ -1,0 +1,23 @@
+{
+  "release": "20261122-132705",
+  "server": "ubuntu@1.15.57.131",
+  "artifacts": {
+    "backend.jar": "d5f4cce41b541a0eb29997127bd569b082cc727d81f002d7a528a37ff28171b0",
+    "schema.sql": "c532b559bfac72cc7205facbc492c75377284404984c8d239eb6394cb7b67f21",
+    "web/index.html": "4eff7b623d2946c37f6b9724c6fc04fb1630a933da852d73f5e5b0891e5f25b1",
+    "web/assets/index-BXdeLPp3.css": "c6dcf46941a5a5764d31bae133a75b7807a93f963b2315b13f1236cbfa877af2",
+    "web/assets/index-CdXCzXHB.js": "32f9da19ef3db06b1f9ced9eced6e54f4f499e205c50451c9d1ddef872e3328a",
+    "application-cloud.properties": "17f92c81b54ab6d1f61cfc5f8906b93b679f35cc12214f96163872ba78b9ae7d",
+    "init-db.py": "853889f9c72163711efa60cf76012e9cedbdb73395aa53b3b81b45ed326c15f2",
+    "jianxin-proxy.conf": "7b64a02302953ef72075053859d58552f3b5d4397c596b3a272eb7e905e737c6",
+    "jianxin-security.conf": "6141bdbfd3caeeab3a08d37bcd48ceff986dada09a01c03319586a29351d1203",
+    "jianxin.service": "afdb67ea29c90cc282363368d8cc199f51bb1b148c44ff2ef09278fc4e59bc53",
+    "manage.sh": "80c40cfdc615046a57a224c6d3c8826e6bd16f9029931c6265b35190cec6ad8e",
+    "mysql.cnf": "e9924beafaa24e42ac36c2bd05691044c68d728dd1e8f4503ab2bec84c957005",
+    "nginx.conf": "bda06b9e8e3f1ebff3b2005c95c2e17d6cbd30c532c1153f51732e5fd25cc90c",
+    "provision.sh": "e23b6074929d9e00cae34fca908151b46f00c8180b5f963a4b3617a320331ac3",
+    "security-host.sh": "932c67ba0715497c2c2657103c1dea40c52286b926d2e4747a046f78dc4d868c"
+  },
+  "local_data_uploaded": false,
+  "database_policy": "initialize only if absent; retain existing database and data on upgrade"
+}

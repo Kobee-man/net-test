@@ -1,0 +1,33 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T19:43:33.744036+08:00",
+  "backend_tests": 32,
+  "browser_tests": 9,
+  "browser_runtime": "current persistent MySQL",
+  "frontend_build": "passed",
+  "text_attachment_lf_bytes_preserved": true,
+  "attachment_preview": [
+    "PNG/JPEG/GIF/WebP validated signature",
+    "UTF-8 text <=1MB escaped text"
+  ],
+  "checks": [
+    "drag/drop and multi-file upload",
+    "capacity/count preflight",
+    "pending attachment deletion after draft save",
+    "draft reopen retains remaining files",
+    "safe link insertion and preview",
+    "reject script URL",
+    "new-tab opener null",
+    "received image/text preview",
+    "download exact original bytes",
+    "forward retains2 attachments and named link",
+    "oversized/11-file batch uploads none",
+    "SVG disguised asPNG never executed"
+  ],
+  "screenshots": [
+    "docs/screenshots/attachments-links-desktop.png",
+    "docs/screenshots/attachment-preview-mobile.png"
+  ],
+  "screenshots_visually_checked": true,
+  "evidence_scope": "real local mail APIs; popup target intercepted with test HTML; no live external email sent; isolated backend usesH2 and localTLS; MySQL script separate"
+}

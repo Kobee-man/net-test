@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "release": "20261208-142839",
+  "scope": "frontend-only",
+  "previous_release": "20261123-222931",
+  "previous_path": "/opt/jianxin/releases/20261123-222931",
+  "previous_index_sha256": "2620def1810d1b236d8adadaaacf77a5724ff72c49320f1fdfdd14c7c5c7bc0c",
+  "backup": "/var/backups/jianxin/frontend-20261208-142839",
+  "backup_web_sha256": "cf15aa55636bb2ec176ec73970cc642e69bf790a5b3fdf755389cbec7ed6da0a",
+  "backend_sha256": "f6df46b0af67d7e5c522cbd0b91024b3655d783226ea663f11515c284174bf9c",
+  "services_before": {
+    "jianxin": {
+      "state": "active",
+      "pid": "1367691"
+    },
+    "mysql": {
+      "state": "active",
+      "pid": "1356227"
+    },
+    "nginx": {
+      "state": "active",
+      "pid": "958039"
+    },
+    "fail2ban": {
+      "state": "active",
+      "pid": "904708"
+    }
+  },
+  "database_migrated": false,
+  "credentials_or_user_data_uploaded": false,
+  "old_hashed_assets_retained": true,
+  "rolled_back": false,
+  "services_after": {
+    "jianxin": {
+      "state": "active",
+      "pid": "1367691"
+    },
+    "mysql": {
+      "state": "active",
+      "pid": "1356227"
+    },
+    "nginx": {
+      "state": "active",
+      "pid": "958039"
+    },
+    "fail2ban": {
+      "state": "active",
+      "pid": "904708"
+    }
+  },
+  "services_restarted": false,
+  "shared_nginx_configuration_unchanged": true,
+  "all_new_static_hashes_verified": true,
+  "old_static_hashes_verified": true,
+  "checked_at_utc": "2026-12-08T06:28:42.589721+00:00",
+  "url": "https://1.15.57.131",
+  "artifacts_sha256": {
+    "activate-frontend.py": "dca53f1a1e2b98b7b4fffda90a6673e15ee058a88cf8304100bee788a099a5fc",
+    "web/index.html": "916aec633543a129bba800bf6cff0c66b2706dd66358bec5bf5da3349a2ba03b",
+    "web/assets/index-DkHqF0jf.css": "1a3c9c3e0336ba49f0b53b8fdc1437311751b60eaeadf79fa49402981b296399",
+    "web/assets/index-RD2BVwC8.js": "a62a7717192f63f6a2ae496e7ba64cc382e9edabb09aef07713b28b250ac9d3e",
+    "web/assets/SuperAdminSpace-CBEM-Xkf.css": "d939cea518c28701a1fa0a7cb841b3260054c1ec6a3847c920e1b828717fc253",
+    "web/assets/SuperAdminSpace-DrCQtU24.js": "3154046b43a43254bf8f68f03eabae02011cf3e1f5769422619c859a57b97626",
+    "web/assets/vendor-BOqcZGS6.js": "24d357d8118396e9731e5de12d8c6038cafd1a1619d9cd256365c291ad73586f"
+  },
+  "checked_at": "2026-12-08T14:28:44.215831+08:00",
+  "archive_sha256": "3d4ff4d089bb1e28d4d89f42f22e397c7e489771626419af5ba8a5d4747b18b9",
+  "public_https_static_hashes_verified": true,
+  "public_https_health_status": 200,
+  "browser_verification": {
+    "passed": true,
+    "certificate_sha256": "a535198bbcb07f5df04d5a1b4c244baeb63903749d06b7da3b5b1f244722cadf",
+    "checks": [
+      {
+        "viewport": "desktop",
+        "login_page": true,
+        "initial_captcha_status": 200,
+        "refresh_captcha_status": 200,
+        "captcha_png_decoded": true,
+        "new_challenge": true,
+        "loaded_asset_hashes_verified": true,
+        "page_errors": 0,
+        "horizontal_overflow": false,
+        "helper_font_size": 13,
+        "input_font_size": 14,
+        "screenshot": "docs/screenshots/cloud-unslop-login-desktop.png"
+      },
+      {
+        "viewport": "mobile",
+        "login_page": true,
+        "initial_captcha_status": 200,
+        "refresh_captcha_status": 200,
+        "captcha_png_decoded": true,
+        "new_challenge": true,
+        "loaded_asset_hashes_verified": true,
+        "page_errors": 0,
+        "horizontal_overflow": false,
+        "helper_font_size": 13,
+        "input_font_size": 14,
+        "screenshot": "docs/screenshots/cloud-unslop-login-mobile.png"
+      }
+    ],
+    "authenticated_login_exercised": false,
+    "credentials_used": false,
+    "external_mail_sent": false
+  },
+  "local_validation": {
+    "production_build": "passed",
+    "playwright_tests_passed": 10,
+    "mock_api_data_only": true
+  },
+  "completed_at": "2026-12-08T14:30:50.912147+08:00"
+}

@@ -1,0 +1,159 @@
+{
+  "checked_at": "2026-11-23T21:51:49.738225+08:00",
+  "local_implementation_complete": true,
+  "cloud_deployed": true,
+  "cloud_state": "2026-11-23 release20261123-220758 running",
+  "backend": {
+    "full_regression": {
+      "passed": true,
+      "executed": 47,
+      "optional_mysql_skipped": 8,
+      "log": "data/super-admin-package.log"
+    },
+    "final_targeted": {
+      "passed": true,
+      "executed": 7,
+      "log": "data/super-admin-final-targeted.log"
+    },
+    "suites": [
+      {
+        "name": "CaptchaServiceTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExternalMailboxIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "MailboxBindingUpdateTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "MailboxSyncSchedulerTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "MailLinksTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "MailSystemIntegrationTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "SearchExperimentTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "SecurityIntegrationTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "SuperAdminIntegrationTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "jar_packaged": true
+  },
+  "frontend": {
+    "production_build": true,
+    "mocked_browser_tests": 6,
+    "super_admin_tests": 4,
+    "personal_account_regression_tests": 2,
+    "checks": [
+      "desktop/mobile navigation",
+      "chart 7/30 days and accessible numeric table",
+      "ban conflict/retry and unban",
+      "restoration and audit",
+      "60-second polling",
+      "USER/ADMIN hidden entry",
+      "no document horizontal overflow",
+      "no page errors"
+    ],
+    "screenshots_synthetic": true,
+    "visual_inspection": true
+  },
+  "database": {
+    "migration": "006",
+    "local_backed_up_and_applied": true,
+    "historical_original_columns_preserved": true,
+    "tables_after": 10,
+    "local_mysql_returned_to_stopped": true,
+    "details": "docs/超管数据库升级验收.json"
+  },
+  "permissions": [
+    "SUPER_ADMIN only for all new endpoints",
+    "no public role promotion",
+    "self/peer super-admin ban forbidden",
+    "legacy admin cannot modify/deactivate super-admin",
+    "ban revokes sessions and blocks future auth/send/import/sync",
+    "stale account mutations cannot overwrite ban"
+  ],
+  "operations": {
+    "bootstrap_scripts_syntax_checked": true,
+    "bootstrap_actual_user_not_created": false,
+    "cloud_upgrade_python_syntax_checked": true,
+    "cloud_upgrade_not_executed": false,
+    "no_real_external_mail_sent": true,
+    "old_word_zip_not_updated": true,
+    "temporary_preview_stopped": true,
+    "project_ports_closed": [
+      18517,
+      54606,
+      5173,
+      2525
+    ],
+    "cloud_contacted_this_round": true
+  },
+  "limits": [
+    "soft-deleted mailbox entries only",
+    "attachment logical bytes rather than server disk/CPU/RAM",
+    "in-flight or provider-accepted messages cannot be recalled",
+    "mocked screenshots do not represent production volumes"
+  ],
+  "mysql": {
+    "passed": true,
+    "executed": 8,
+    "canonical_ddl_import_and_validate": true,
+    "DML_only": true,
+    "details": "docs/超管MySQL专项验收.json"
+  },
+  "artifacts_sha256": {
+    "backend/target/mail-system-backend-0.1.0-SNAPSHOT.jar": "17b51f8cb0ec849f81c88c21ea3e33b596a32e055c64a632aeb8dc3ddbcf018a",
+    "frontend/dist/index.html": "b2d93f8e6a4eebea832d820e6afbe6e68ae2d694fe055c523ba68f45da53c81d",
+    "docs/screenshots/super-admin-audit-desktop.png": "5d1fbc773b2d39e5aacb77c3b5425bbe721eddba1e00e3ec01d1ff5372e2afe0",
+    "docs/screenshots/super-admin-audit-mobile.png": "812688975b261a38de8bd5cee5c51dafda39641df6580428d3dc1403884cd3f0",
+    "docs/screenshots/super-admin-desktop.png": "fb4372b97a5b8e31ffc67c4951f0880babafc37b12e0430dc192c4abf4b5cde2",
+    "docs/screenshots/super-admin-mobile.png": "1c567512d28d6e3329b7e70dfd2ced52d0f4f02434d97a7dc1a71fdf206d9390",
+    "docs/screenshots/super-admin-users-desktop.png": "14fa7da6474ae3a7720a3c302a8d1ed76d2a0308e3761e496bdf7ef70ba88085",
+    "docs/screenshots/super-admin-users-mobile.png": "7f0c8100868dc10867c8674f2b50467cd3b229e95f7a536a174edfda10a67b23"
+  },
+  "cloud_activation_evidence": "docs/超管云端创建验收.json"
+}

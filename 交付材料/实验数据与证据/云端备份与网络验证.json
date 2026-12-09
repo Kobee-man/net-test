@@ -1,0 +1,36 @@
+{
+  "smtp.qq.com": {
+    "port": 465,
+    "tls": "TLSv1.3",
+    "certificate_verified": true
+  },
+  "imap.qq.com": {
+    "port": 993,
+    "tls": "TLSv1.3",
+    "certificate_verified": true
+  },
+  "backup_restore": {
+    "tables_equal": [
+      "delivery_jobs",
+      "login_sessions",
+      "mail_accounts",
+      "mail_attachments",
+      "mail_contacts",
+      "mail_drafts",
+      "mail_messages",
+      "mailbox_bindings",
+      "mailbox_entries"
+    ],
+    "data_files_equal": 5,
+    "backup": "/var/backups/jianxin/20261119-132440",
+    "isolated_database_dropped_after_check": true
+  },
+  "services": {
+    "jianxin": "active",
+    "nginx": "active",
+    "mysql": "active"
+  },
+  "external_bindings": 0,
+  "local_user_data_imported": false,
+  "external_test_messages_sent": false
+}

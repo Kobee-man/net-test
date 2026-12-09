@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checked_at": "2026-11-23T22:28:14.772573+08:00",
+  "tests": 9,
+  "canonical_schema_imported": true,
+  "hibernate_ddl_mode": "validate",
+  "application_user": "DML only",
+  "checks": [
+    "real MySQL aggregation/paging/metadata projections",
+    "ban/unban/session/SMTP/sync gating",
+    "ordinary and legacy admin forbidden",
+    "restore isolation/idempotence/audit",
+    "SQL injection and literal wildcard search",
+    "explicit superadmin bootstrap/password hashing",
+    "user detail with multiple external SMTP/IMAP bindings and credential exclusion"
+  ],
+  "real_user_data_used": false,
+  "existing_databases_touched": false,
+  "fixture_directory": "C:\\Users\\32536\\AppData\\Local\\Temp\\mail-superadmin-mysql-bez_6y5l"
+}

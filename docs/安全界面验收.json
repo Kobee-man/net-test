@@ -1,0 +1,19 @@
+{
+  "verified": true,
+  "scope": "frontend built assets with mocked auth/captcha responses; real backend verification is SecurityIntegrationTest",
+  "desktop_mobile": true,
+  "checks": [
+    "PNG visible",
+    "wrong CAPTCHA preserves error and refreshes challenge",
+    "answer cleared",
+    "new registration submits challenge id and answer",
+    "mobile no overflow"
+  ],
+  "login_attempts": 2,
+  "registration_calls": 2,
+  "browser_errors": [],
+  "screenshots": [
+    "security-login-desktop.png",
+    "security-login-mobile.png"
+  ]
+}

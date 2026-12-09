@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-22",
+  "change": "desktop/sidebar and mobile/topbar avatars open personal account space; logout appears only inside that space",
+  "frontend_build": "npm run build passed",
+  "playwright": "2 passed: desktop1440x960 and mobile390x844; synthetic mocked APIs only",
+  "checks": [
+    "click the actual avatar to enter",
+    "keyboard Enter opens account space",
+    "profile identity visible and regular user has no admin entry",
+    "settings and contacts navigation works",
+    "logout absent outside account space",
+    "failed logout retains session and displays error",
+    "successful retry sends Bearer POST, removes token and shows login",
+    "no horizontal overflow or browser page errors"
+  ],
+  "screenshots": ["docs/screenshots/account-space-desktop.png", "docs/screenshots/account-space-mobile.png"],
+  "visual_review": "both screenshots inspected",
+  "runtime": "cloud not accessed or restarted; local static preview stopped after verification; backend/database unchanged",
+  "delivery_scope": "local source and frontend build updated; cloud release and previously archived Word/ZIP are unchanged"
+}

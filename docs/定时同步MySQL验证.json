@@ -1,0 +1,16 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T19:19:52.240401+08:00",
+  "database": "current persistent MySQL8/JPA validate",
+  "checks": [
+    "actual scheduled tick dispatches due binding without HTTP sync",
+    "failure attempt/time/deadline persisted",
+    "UID cursor retained on failure",
+    "paused binding not attempted",
+    "inactive account not attempted",
+    "pause/resume API persists and resets deadline"
+  ],
+  "fixture_scope": "invalid ciphertext rejected locally before socket connect; no actual provider login or email sent by fixture",
+  "cleanup": "synthetic bindings deleted, test sessions revoked; fictional accounts retained",
+  "external_real_mailbox": "existing real bindings participate normally in enabled production scheduler; no email contents or credentials inspected by this check"
+}

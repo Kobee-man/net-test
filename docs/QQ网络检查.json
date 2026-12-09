@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-11-18T16:08:07.535487+08:00",
+  "scope": "DNS/TCP/TLS certificate validation only; no login or message sent",
+  "endpoints": [
+    {
+      "host": "smtp.qq.com",
+      "port": 465,
+      "verified_tls": true,
+      "protocol": "TLSv1.3"
+    },
+    {
+      "host": "imap.qq.com",
+      "port": 993,
+      "verified_tls": true,
+      "protocol": "TLSv1.3"
+    }
+  ]
+}

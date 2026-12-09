@@ -1,0 +1,19 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T17:10:56.019837+08:00",
+  "database": "current persistent MySQL8/JPA validate",
+  "checks": [
+    "two rows per account",
+    "safe list without ciphertext",
+    "activate persists exactly one current binding",
+    "independent cursors preserved",
+    "cross-owner activate/delete/sync rejected",
+    "duplicate address returns409 before network validation",
+    "local route keeps campus sender with active binding",
+    "delete active selects remaining binding",
+    "last binding deletion leaves empty list"
+  ],
+  "fixture_scope": "non-network synthetic database fixtures only; not real mailbox login/send evidence",
+  "external_network_used": false,
+  "fixture_cleanup": "bindings removed in finally, sessions revoked; fictional accounts retained"
+}

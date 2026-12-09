@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-22",
+  "public_port": "temporarily reopened by user; public HTTPS verified; agent did not change firewall",
+  "captcha": {
+    "format": "server-generated PNG",
+    "ttl_seconds": 180,
+    "max_wrong_attempts": 5,
+    "one_use": true,
+    "answer_persisted": false,
+    "answer_in_image_metadata": false,
+    "tests": "4 CaptchaService tests passed: PNG dimensions, no answer text, expiry, five-failure expiry, concurrent replay only one success"
+  },
+  "authentication": {
+    "captcha_required_for": [
+      "register",
+      "login"
+    ],
+    "per_ip_auth_limit": "10 per 60 seconds in backend",
+    "per_account_login_limit": "10 per 60 seconds",
+    "password_check_concurrency": 4,
+    "password_utf8_limit": 72
+  },
+  "request_limits": {
+    "account_write": "120 per account per minute",
+    "attachment_upload": "30 per account per minute",
+    "mail_send": "20 per account per minute",
+    "list_page": "0..1000",
+    "nginx": "auth 5/min/IP, captcha 12/min/IP, API 30/sec/IP, 30 concurrent connections/IP, 10s request header/body timeouts"
+  },
+  "ip_handling": "X-Real-IP is accepted only when backend remote peer is loopback and cloud trust-loopback-proxy is explicitly enabled; direct external spoofing is ignored",
+  "sql_injection_review": {
+    "repositories": "Spring Data methods and JPQL named parameters; no user value concatenated into JPQL/SQL found",
+    "dynamic_sql": "cloud init SQL uses fixed repository schema and locally generated credential; no request values",
+    "input_bounds": "folder allowlist, q 100, sender 254, page 0..1000, existing body/recipient/subject/file limits",
+    "regression_payloads": [
+      "' OR 1=1 --",
+      "';DROP TABLE mail_accounts;--",
+      "negative page",
+      "page 1001"
+    ],
+    "database_mutation_expected": "zero"
+  },
+  "security_headers": [
+    "X-Content-Type-Options",
+    "X-Frame-Options",
+    "Referrer-Policy",
+    "Content-Security-Policy",
+    "Cache-Control no-store"
+  ],
+  "verification": {
+    "backend_tests": "mvn -B -ntp package passed:40 tests,0 failures/errors; production JAR excludes tests",
+    "frontend_build": "npm run build passed",
+    "python_scripts": "captcha and affected synthetic-test scripts compile",
+    "cloud": "security release20261122-132705 deployed preserving existing database; human-solved random PNG registration/login, replay rejection, MySQL injection/page checks passed",
+    "security_tests": "SecurityIntegrationTest + CaptchaServiceTest passed: 8 tests; SQL payloads, page bounds, IP header spoofing, auth/captcha limits, one-use/expiry/concurrent replay",
+    "frontend_security_ui": "security-ui-check.mjs passed desktop/mobile PNG display, wrong-answer refresh, registration payload, no overflow/page errors; docs/安全界面验收.json",
+    "nginx_config": "nginx -t passed; sequential35 requests:20 JSON200,1 JSON429,14 Nginx HTML429; forged IP headers did not evade",
+    "host": "Fail2ban jianxin-sshd active/enabled; 5 failures/10m ban1h; reserved test IP ban formed nftables rule then removed; fresh SSH still works"
+  },
+  "remaining": [
+    "Public reopening pending; user cloud rules remain closed",
+    "Trusted certificate and cloud management-IP-only SSH rule",
+    "Cloud WAF/DDoS service and alerting; no high-volume load/penetration claim",
+    "Full9 browser business regression not rerun; current UI uses isolated mock and cloud APIs tested separately"
+  ],
+  "cloud": "release20261122-132705, no local business data uploaded, current cloud schema retained",
+  "evidence": [
+    "docs/云端安全专项验收.json",
+    "docs/云端安全配置验收.json",
+    "docs/安全界面验收.json"
+  ],
+  "temporary_public_resume": {
+    "date": "2026-11-22",
+    "user_authorized": true,
+    "release": "20261122-132705",
+    "services": "jianxin/nginx/mysql/fail2ban active",
+    "public_checks": "pinned HTTPS health200/status=ok, home200, PNG captcha ready",
+    "firewall_changed_by_agent": false,
+    "url": "https://1.15.57.131/",
+    "certificate": "self-signed; public CA trust still pending"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "checks": [
+    "random PNG challenge issued",
+    "missing CAPTCHA rejected; human-solved random production PNG registration passed",
+    "consumed CAPTCHA replay rejected",
+    "MySQL parameterized injection strings returned empty results; invalid page/length returned400",
+    "human-solved production PNG login passed",
+    "synthetic account deactivated and all its sessions revoked"
+  ],
+  "external_email_sent": false,
+  "local_business_data_uploaded": false,
+  "scope": "cloud production backend + MySQL via SSH; one synthetic account only; no load flood",
+  "account": "security-cloud-2f591df2b56b@campus.test"
+}

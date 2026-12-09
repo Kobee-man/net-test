@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "checked_at_utc": "2026-11-23T14:08:32.870030+00:00",
+  "release": "20261123-220758",
+  "previous_release": "20261122-132705",
+  "email": "sysroot@campus.test",
+  "role": "SUPER_ADMIN",
+  "password_storage": "BCrypt hash only",
+  "database_tables": 10,
+  "migration_backup_and_old_column_hashes_verified": true,
+  "code_only_upload": true,
+  "bootstrap_files_removed": true,
+  "bootstrap_secret_absent_from_final_process": true,
+  "nginx_configuration_and_service_untouched": true,
+  "local_mail_data_uploaded": false,
+  "services": {
+    "jianxin": "active",
+    "mysql": "active",
+    "nginx": "active",
+    "fail2ban": "active"
+  },
+  "checked_at": "2026-11-23T22:08:34.955848+08:00",
+  "artifacts_sha256": {
+    "backend.jar": "17b51f8cb0ec849f81c88c21ea3e33b596a32e055c64a632aeb8dc3ddbcf018a",
+    "schema.sql": "e265c07401d15aef2b99ec49e8e6e5757edb18bfdac0ce5f3558114968540526",
+    "006-mysql-super-admin.sql": "284fe45d61e534ae73660b4f91b0fc523c88811febe51c12fac83ae079fe77fe",
+    "upgrade-super-admin.py": "e554392d19b8b7e4010582725ee6aaeccf9d76042af8e53e710a694812fa2882",
+    "activate-super-admin.py": "adab9825303719f5099dde0b74a2e1222d4ae0943ee4f256be35257ed50a7e6a",
+    "web/index.html": "b2d93f8e6a4eebea832d820e6afbe6e68ae2d694fe055c523ba68f45da53c81d",
+    "web/assets/index-CldEb6vo.css": "387bf976f54e52d0d06c5f0b68ee0df82547bfb5077d73ee6e331e509ab5b52e",
+    "web/assets/index-D1m0sAki.js": "f2fd790e2d3b76e602bfd4e51ed051b7739c64f6d86a6deeb26f13acae4f4653"
+  },
+  "browser_verification": {
+    "passed": true,
+    "checked_at_utc": "2026-11-23T14:10:24.502Z",
+    "normal_captcha_login": true,
+    "role": "SUPER_ADMIN",
+    "dashboard_visible": true,
+    "readonly_endpoints": {
+      "overview": 200,
+      "users": 200,
+      "mails": 200,
+      "audit": 200
+    },
+    "page_errors": 0,
+    "verification_session_logged_out": true,
+    "live_users_or_mails_modified": false,
+    "credentials_or_tokens_in_report": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "checked_at": "2026-11-18T19:24:14.871171+08:00",
+  "aggregate_only": {
+    "bindings": 1,
+    "enabled": 1,
+    "attempted": 1,
+    "latest_attempt_succeeded": 1,
+    "currently_failing": 0
+  },
+  "scope": "production metadata only; no addresses, authorization codes, message contents or task recipients read/output; no outbound test emails"
+}

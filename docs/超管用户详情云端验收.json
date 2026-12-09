@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "release": "20261123-222931",
+  "previous_release": "20261123-220758",
+  "checked_at_utc": "2026-11-23T14:29:57.404294+00:00",
+  "backup": "/var/backups/jianxin/user-details-20261123-222931",
+  "account_password_and_binding_configuration_preserved": true,
+  "schema_migration": false,
+  "local_mail_or_credentials_uploaded": false,
+  "shared_nginx_untouched": true,
+  "services": {
+    "jianxin": "active",
+    "mysql": "active",
+    "nginx": "active",
+    "fail2ban": "active"
+  },
+  "artifacts_sha256": {
+    "backend.jar": "f6df46b0af67d7e5c522cbd0b91024b3655d783226ea663f11515c284174bf9c",
+    "activate-user-details.py": "3cc054a27ca4d95a0d0c2611413e662fb3297d5fdb0505065f9374c2bc5b6ebf",
+    "web/index.html": "2620def1810d1b236d8adadaaacf77a5724ff72c49320f1fdfdd14c7c5c7bc0c",
+    "web/assets/index-bTD_FQQF.css": "b20cc0c15978b05d5acd1fcf383bacbb7ffff89764932d8c9c47a105982884d7",
+    "web/assets/index-CC1cMdch.js": "0a042d8f19c3650f7254ab44a498d7646e6b6afda31e10246b00295849e33f7c"
+  },
+  "browser_verification": {
+    "passed": true,
+    "normal_existing_account_login": true,
+    "pinned_certificate": true,
+    "detail_endpoint_status": 200,
+    "actual_bound_mailboxes_present": false,
+    "binding_count_matches_ui": true,
+    "smtp_imap_configuration_present": null,
+    "credentials_excluded": true,
+    "desktop_and_mobile_checked": true,
+    "mobile_overflow": false,
+    "page_errors": 0,
+    "real_user_or_mail_changes": false,
+    "external_mail_sent": false,
+    "verification_session_logged_out": true,
+    "bound_configuration_case": "not exercised on cloud: actual mailbox_bindings count is zero; synthetic MySQL and browser checks passed",
+    "global_cloud_binding_count_readonly_verified": 0
+  }
+}

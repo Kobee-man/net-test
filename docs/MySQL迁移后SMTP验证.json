@@ -1,0 +1,8 @@
+{
+  "verified": true,
+  "database": "MySQL 8.0 persistent runtime",
+  "independent_smtp_client": true,
+  "chinese_and_dot_lines": true,
+  "recipient_inbox": true,
+  "scope": "local SMTP service backed by migrated MySQL; no external email sent"
+}

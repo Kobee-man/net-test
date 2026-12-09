@@ -1,0 +1,134 @@
+{
+  "screenshots/attachment-preview-mobile.png": {
+    "bytes": 43649,
+    "sha256": "3b37938310129c138b0fc80558f8bb881ce3be35c93d8bd7c5f5d00c48a4da9b"
+  },
+  "screenshots/attachments-links-desktop.png": {
+    "bytes": 106654,
+    "sha256": "03adc8961e806e1e25b434cecb730ae95918470bdc6153edd9385c6c6c3e8e60"
+  },
+  "screenshots/avatar-contacts-desktop.png": {
+    "bytes": 72177,
+    "sha256": "de7c2084cce1cebdc84eea9d6ca9252959fc7c2c85dcbe1cf7081de4f0882f6d"
+  },
+  "screenshots/avatar-contacts-mobile.png": {
+    "bytes": 39956,
+    "sha256": "1bd53610005280bacb35b93fe3a6224a8a180b15b6c7deedf79c3caffbde1b21"
+  },
+  "screenshots/avatar-profile-desktop.png": {
+    "bytes": 104682,
+    "sha256": "816967d52812405af3928587e9fac6f20d44a60b1bac94b1dceb33871c2deea7"
+  },
+  "screenshots/cloud-inbox-desktop.png": {
+    "bytes": 101362,
+    "sha256": "2ceeb847e6135cd19fb572a4fb8be42f57f932e60a6009c1a8b8c9865332d1df"
+  },
+  "screenshots/compose-desktop.png": {
+    "bytes": 89003,
+    "sha256": "b89e012912b9157366d362d5d5cd344ba2c6e128f56b04047fd5ed0b24dee55f"
+  },
+  "screenshots/external-settings-desktop.png": {
+    "bytes": 117813,
+    "sha256": "11208d208e56f0a1905a4f0cb6536f1d49ff40a11c975326dab7f6f49d5b664b"
+  },
+  "screenshots/multi-bindings-mobile.png": {
+    "bytes": 65755,
+    "sha256": "e72758f8a5d513aaf97d445d110bcc553bc77b7e6f9c28a60fbceceb9e1ac44a"
+  },
+  "screenshots/security-login-desktop.png": {
+    "bytes": 80106,
+    "sha256": "a3fcf3390403412c5bbb5fe43afc6eb8e10942486b956f66ad421343b2de868b"
+  },
+  "screenshots/security-login-mobile.png": {
+    "bytes": 49628,
+    "sha256": "487f011471f0fe01c01331cf0e3de43917ad6e7a0ae7f44d54de770bfcb91d74"
+  },
+  "screenshots/界面截图总览.png": {
+    "bytes": 318503,
+    "sha256": "f46a5aac33b814a5fe47d5c66376ec3a4ef5b1a7ff1fb253603c2021f048aa75"
+  },
+  "交付说明.md": {
+    "bytes": 715,
+    "sha256": "50b76d55a1b5bda8dfaee91bc051bb4561cdff50155f4965e6ba66c846108dd8"
+  },
+  "交付验收.json": {
+    "bytes": 2389,
+    "sha256": "cd01d4155b2179ba91cc1169601690358aaaf78780fadf953c730d2e1985ae33"
+  },
+  "实验报告.docx": {
+    "bytes": 246143,
+    "sha256": "b5e31f574de68a6a31e04fbb23546d6331d530b098495cc18626d55a6cfae4f9"
+  },
+  "实验报告.md": {
+    "bytes": 14044,
+    "sha256": "b85dbddd74e01c25e0511d6d88dc5ae799bc6f06345b9b358c920b606f546b53"
+  },
+  "实验数据与证据/GitHub参考与复用.md": {
+    "bytes": 2274,
+    "sha256": "f1a3bb4715a36118d35acbc68a90b5d47fea7fd15a652d58c720fd03d454fce6"
+  },
+  "实验数据与证据/MySQL迁移结果.json": {
+    "bytes": 2448,
+    "sha256": "f3a8523f0cd240eb75ff9e4cc6f1122881de4f0a3d15011011b61f55b8856744"
+  },
+  "实验数据与证据/MySQL重启验证.json": {
+    "bytes": 1518,
+    "sha256": "3d8c6448bb1132efebdba14b6b22fa6eb94145948761db1223103a60b3e10b0c"
+  },
+  "实验数据与证据/云端备份与网络验证.json": {
+    "bytes": 789,
+    "sha256": "6dc6248a24a92b19b5ee30751eac7b4ef2086ce4deb160bcfcf044d38a666487"
+  },
+  "实验数据与证据/云端安全专项验收.json": {
+    "bytes": 646,
+    "sha256": "f7084335c0b4f192b884dc54757a64b26c0ab2bf9a3f2e0b11e3b2a6bd91b9f3"
+  },
+  "实验数据与证据/云端安全配置验收.json": {
+    "bytes": 543,
+    "sha256": "e3614bbb979cdcf168391a3c41b16ab6b403fcc58b8cb4faf01713e41d981638"
+  },
+  "实验数据与证据/安全整改验收.json": {
+    "bytes": 4156,
+    "sha256": "9703cf847d238419ef1cccbf4cee66e76b4ca6e267a492d2678265b074af54c5"
+  },
+  "实验数据与证据/安全界面验收.json": {
+    "bytes": 540,
+    "sha256": "7b79aadebfe1b99550e24446aa0cdc25fa45d3cf1a12eaec4750afc0a3e3cab8"
+  },
+  "实验数据与证据/检索实验结果.json": {
+    "bytes": 7811,
+    "sha256": "b52ee6e1532f4217b35755eba70094a8c03f8817bd3eef8204737fcd79007db6"
+  },
+  "实验数据与证据/附件超链接验收结果.json": {
+    "bytes": 1221,
+    "sha256": "66e356c1474bf226cd421ba9a954734caa25e526b7a4774175fea9b5a8b4c3a0"
+  },
+  "演示流程.docx": {
+    "bytes": 42569,
+    "sha256": "08ba1f0047268f177ac7fc3eeb0b110ef08ea0338b460060f0f1be68c00d33df"
+  },
+  "演示流程.md": {
+    "bytes": 6127,
+    "sha256": "2762d3c60c73f33fb842492c5e2d8d971832746240469c2ae1b53e2864549447"
+  },
+  "界面截图册.html": {
+    "bytes": 4638,
+    "sha256": "120f81c29d1a2c727cb5bd32df52886cb37e168f54ad599b82430772fe439fc4"
+  },
+  "界面截图说明.docx": {
+    "bytes": 1173704,
+    "sha256": "a323319fbf667291a017bab82160b30eba96cd56bc1bb11546c9047798cb6fdd"
+  },
+  "界面截图说明.md": {
+    "bytes": 3667,
+    "sha256": "7c2fc29c268eb29def9270faf4814e342211813c85111f915d7183d6f3bffd27"
+  },
+  "项目总结报告.docx": {
+    "bytes": 42888,
+    "sha256": "842796c09e6ac418f05a6caccb1ae7336a812752c5db51d75a1acde5ce543f77"
+  },
+  "项目总结报告.md": {
+    "bytes": 6571,
+    "sha256": "a8792957e18f6b5bd5663fe040b9cba5b6eca3f09e5f9b34591bb80b54d61227"
+  }
+}

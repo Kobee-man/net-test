@@ -1,0 +1,18 @@
+{
+  "verified": true,
+  "database": "MySQL 8.0 dedicated local instance",
+  "existing_databases_touched": false,
+  "checks": [
+    "schema auto creation with queue and bindings",
+    "register/login",
+    "durable local delivery",
+    "idempotent replay",
+    "delivery status projection",
+    "Chinese search and read",
+    "draft removed after enqueue",
+    "contacts",
+    "administrator create/modify/deactivate"
+  ],
+  "scope": "isolated integration smoke test; attachment restart verified separately using H2",
+  "process_cleanup": "performed in finally"
+}

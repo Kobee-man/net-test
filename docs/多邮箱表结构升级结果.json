@@ -1,0 +1,47 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T17:08:01.575931+08:00",
+  "all_original_columns_equal": true,
+  "all_other_tables_unchanged": true,
+  "binding_count": 1,
+  "one_active_binding_per_existing_owner": true,
+  "historical_table_hashes": {
+    "delivery_jobs": {
+      "rows": 56,
+      "sha256": "41b59272d90346dca9cc1cd5f903d70428f56267294f377614d65b5343bc4e82"
+    },
+    "login_sessions": {
+      "rows": 54,
+      "sha256": "697d38a80b2a8e1461085181c19b492a0b0aa5929fab9520365c83dd3f278631"
+    },
+    "mail_accounts": {
+      "rows": 55,
+      "sha256": "39fd687f6c7df99d16f40a682b8915135fd4f820d48ad3f8779e5415fd7a702a"
+    },
+    "mail_attachments": {
+      "rows": 27,
+      "sha256": "3c8cf7f2c06d445c41ecf975648db7cf0612a6a01b61c7e58965fad4da3818cc"
+    },
+    "mail_contacts": {
+      "rows": 13,
+      "sha256": "5fc9a617f6ff237dc1d5492a27dd11f46e75ef181342249ed72c96675f68b4d0"
+    },
+    "mail_drafts": {
+      "rows": 18,
+      "sha256": "3c354c00db675675b6aaad8918c2e66eadae1aa868f8958d028d3dc461a15aa9"
+    },
+    "mail_messages": {
+      "rows": 286,
+      "sha256": "a2ab47bab52c06715910b32b04c701e94e3c5dfa27f53dfca9b16293594ee7f3"
+    },
+    "mailbox_bindings": {
+      "rows": 1,
+      "sha256": "331256ae0314991a1e98819800069744df6a51abf857108cbfbf51b99eb92b54"
+    },
+    "mailbox_entries": {
+      "rows": 373,
+      "sha256": "244822ccf080cfeb6581ddd6fcd79520db352d29f3a02a1d3aab7ea4962be715"
+    }
+  },
+  "scope": "owned MySQL offline schema upgrade, backup first, no credentials or email content in report"
+}

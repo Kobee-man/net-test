@@ -1,0 +1,48 @@
+{
+  "checked_at": "2026-11-23T21:37:19.691641+08:00",
+  "passed": true,
+  "original_tables_and_columns_unchanged": true,
+  "backup_before_upgrade": true,
+  "tables_after": 10,
+  "super_admin_auto_created": false,
+  "historical_hashes": {
+    "delivery_jobs": {
+      "rows": 127,
+      "sha256": "3d2b47b2988e9af0019bdc0ac1122e444f6e89a406c73c8c2cac5fed5b14830c"
+    },
+    "login_sessions": {
+      "rows": 98,
+      "sha256": "e9bf6e362af79da831da81e9a96b59ee10604d66cd6f2677425728badb06ad0c"
+    },
+    "mail_accounts": {
+      "rows": 128,
+      "sha256": "9a223e846c6c7f1712366b97cf146f271e58ee32ae937618a2a2867c558acf25"
+    },
+    "mail_attachments": {
+      "rows": 73,
+      "sha256": "4551210b18dee2beaeb1d2d3fcbd8e7c38b3e01ecdb8ca8523a2f61e05a1e679"
+    },
+    "mail_contacts": {
+      "rows": 32,
+      "sha256": "9dacd0f3c26622c528470fa36813a712d3e3f5a06572bf602cf6dae80d457f54"
+    },
+    "mail_drafts": {
+      "rows": 29,
+      "sha256": "3dd2295e3df18410fb8a3204891869229be35802d6a881447e695cddeacee70f"
+    },
+    "mail_messages": {
+      "rows": 573,
+      "sha256": "d4313e6f67e030b66291d0d1a1d1bf23e9cbc81d08d00765afb073c765db4372"
+    },
+    "mailbox_bindings": {
+      "rows": 1,
+      "sha256": "9792741aab68b2157ac6b9aa49d69318f372357db0fa986bd09831c001a695c1"
+    },
+    "mailbox_entries": {
+      "rows": 733,
+      "sha256": "dfa6b7c2f4077cf01ceb927b568ebff437c14c9b14ad0a8ebe65504b39479df4"
+    }
+  },
+  "database_was_running": false,
+  "application_remained_stopped": true
+}

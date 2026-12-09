@@ -1,0 +1,22 @@
+{
+  "verified": true,
+  "checked_at": "2026-11-18T17:08:50.415245+08:00",
+  "database": "current persistent MySQL runtime",
+  "test_accounts": [
+    "round-a-2e9f8f5a7c@campus.test",
+    "round-b-2e9f8f5a7c@campus.test"
+  ],
+  "checks": [
+    "A -> B through real SMTP2525 with password authentication",
+    "Chinese body and dot line",
+    "attachment SHA256",
+    "B -> A HTTP reply persisted as DELIVERED",
+    "both inboxes and senders",
+    "cross-account access denied",
+    "per-user flags isolated",
+    "neither account has external binding"
+  ],
+  "external_email_sent": false,
+  "evidence": "automated protocol and HTTP checks, not user-performed acceptance",
+  "session_cleanup": "revoked in finally; fictional test accounts and test messages retained"
+}

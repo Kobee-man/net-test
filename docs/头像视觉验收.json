@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-18",
+  "scope": "默认头像视觉调整：账户、发件人、联系人、个人资料及手机账户入口",
+  "implementation": "本地 SVG 圆形人物插画，6 组柔和配色、4 种发型；按规范化邮箱稳定生成",
+  "frontend_build": "npm run build 通过",
+  "browser_smoke": "Playwright 桌面收件箱/通讯录/个人资料、手机通讯录及账户入口检查通过",
+  "browser_errors": 0,
+  "mobile_horizontal_overflow": false,
+  "visual_review": "4 张截图已打开复核；关闭动画后重新截图，头像清晰、布局正常",
+  "screenshots": [
+    "docs/screenshots/avatar-inbox-desktop.png",
+    "docs/screenshots/avatar-contacts-desktop.png",
+    "docs/screenshots/avatar-profile-desktop.png",
+    "docs/screenshots/avatar-contacts-mobile.png"
+  ],
+  "fixtures": "使用虚构本地账户、联系人和站内邮件；测试会话已注销，测试数据保留",
+  "limitations": "本轮未重跑此前的完整后端及9组浏览器回归；未增加头像上传功能"
+}

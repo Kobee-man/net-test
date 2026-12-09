@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-18",
+  "final_state": "paused",
+  "application_stop": "旧stop脚本核验项目路径及命令行后停止后端44808、前端17008，processes.json已移除",
+  "database_stop": "mysql-runtime.py核验datadir和数据库后执行SHUTDOWN，项目MySQL54606已停止",
+  "project_listeners_after_stop": [],
+  "unrelated_mysql80": "仍为Running，3306保持监听",
+  "entrypoints": {
+    "启动.cmd": "从TEMP目录调用，-CheckOnly预检查退出码0，未启动服务",
+    "构建并启动.cmd": "从TEMP目录调用，-CheckOnly预检查退出码0，未构建或启动服务",
+    "停止.cmd": "从TEMP目录调用，已停服状态重复执行退出码0"
+  },
+  "powershell_syntax": "start.ps1与stop.ps1经PowerShell Parser检查通过",
+  "data": "未删除或迁移数据库、附件、密钥、私有配置；既有备份保留，本轮未新建备份",
+  "documentation": [
+    "项目总结.md",
+    "启动与暂停说明.md",
+    "README.md",
+    "docs/实践报告初稿.md",
+    "docs/MySQL搬迁与运维.md",
+    "docs/执行日志.md"
+  ],
+  "validation_limit": "为保持用户要求的停服状态，本轮未实际重新启动项目，也未重跑既有32项后端及9组完整浏览器测试；完整启动链路此前已有记录，本次修改后的验证限于语法和预检查"
+}

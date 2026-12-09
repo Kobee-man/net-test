@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-22",
+  "source": "existing evidence; no restart or new mail",
+  "preset": {
+    "name": "compact_reference_guide",
+    "header": "memo_masthead",
+    "page": "Letter portrait,1in margins,header/footer0.492in,9360DXA content",
+    "body": "Calibri11pt,Chinese宋体,before0/after6pt,line1.25",
+    "headings": [
+      [
+        16,
+        18,
+        10,
+        "2E74B5"
+      ],
+      [
+        13,
+        14,
+        7,
+        "2E74B5"
+      ],
+      [
+        12,
+        10,
+        5,
+        "1F4D78"
+      ]
+    ],
+    "table": "9360DXA,indent120DXA,cell margins80/80/120/120,fillE8EEF5",
+    "named_overrides": {
+      "title": "24pt black before0/after12",
+      "CJK": "微软雅黑标题",
+      "table_text": "9.5pt line1.15 before0/after4",
+      "figure": "max6.4in wide/5.8in high"
+    }
+  },
+  "docx": {
+    "项目总结报告.docx": {
+      "paragraphs": 27,
+      "tables": 2,
+      "images": 0,
+      "structural_check": "passed"
+    },
+    "演示流程.docx": {
+      "paragraphs": 28,
+      "tables": 1,
+      "images": 0,
+      "structural_check": "passed"
+    },
+    "实验报告.docx": {
+      "paragraphs": 64,
+      "tables": 6,
+      "images": 2,
+      "structural_check": "passed"
+    },
+    "界面截图说明.docx": {
+      "paragraphs": 53,
+      "tables": 0,
+      "images": 12,
+      "structural_check": "passed"
+    }
+  },
+  "screenshots": 12,
+  "visual_qa": "selected original screenshots and overview inspected; DOCX render attempted with bundled render_docx.py, failed because soffice/LibreOffice not installed; structural checks passed, final page layout unverified",
+  "privacy": "explicit allowlist; no runtime data,credentials,dumps,keys",
+  "renderer": "LibreOffice/Word unavailable; no rendered-page QA claim",
+  "offline_gallery": "12 images decoded, source captions, no overflow, Playwright passed",
+  "service_policy": "kept stopped; no SSH/server access this task",
+  "source_evidence": [
+    "检索实验结果.json",
+    "MySQL迁移结果.json",
+    "MySQL重启验证.json",
+    "云端备份与网络验证.json",
+    "附件超链接验收结果.json",
+    "安全整改验收.json",
+    "云端安全配置验收.json",
+    "云端安全专项验收.json",
+    "安全界面验收.json",
+    "GitHub参考与复用.md"
+  ]
+}
