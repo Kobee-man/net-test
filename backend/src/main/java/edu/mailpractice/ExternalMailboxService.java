@@ -10,9 +10,14 @@ import org.springframework.transaction.PlatformTransactionManager;
 import java.io.*;
 import java.time.*;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class ExternalMailboxService {
+    /** Messages fetched per IMAP round trip; the run keeps fetching until the backlog is drained. */
+    static final int FETCH_BATCH=200;
+    /** One remote message above this size cannot be stored; it is skipped instead of blocking the mailbox. */
+    static final long MAX_MESSAGE_BYTES=16L*1024*1024;
     private final Repositories.Bindings bindings;
     private final Repositories.Accounts accounts;
     private final SecretBox secrets;
@@ -21,7 +26,11 @@ public class ExternalMailboxService {
     private final TransactionTemplate tx;
     @Value("${mail-system.sync.interval-seconds:60}") private long configuredSyncInterval;
     @Value("${mail-system.sync.enabled:true}") private boolean automaticSyncAvailable;
+    @Value("${mail-system.sync.max-messages-per-run:1000}") private int configuredMaxMessages;
+    @Value("${mail-system.sync.run-budget-seconds:60}") private long configuredRunBudget;
     long syncIntervalSeconds() { return Math.max(30,Math.min(3600,configuredSyncInterval)); }
+    int maxMessagesPerRun() { return Math.max(FETCH_BATCH,Math.min(20000,configuredMaxMessages)); }
+    long runBudgetSeconds() { return Math.max(10,Math.min(600,configuredRunBudget)); }
     public ExternalMailboxService(Repositories.Bindings bindings, Repositories.Accounts accounts, SecretBox secrets,
             AuthService auth, MailService mail, PlatformTransactionManager manager) {
         this.bindings=bindings; this.accounts=accounts; this.secrets=secrets; this.auth=auth; this.mail=mail;
@@ -196,17 +205,20 @@ public class ExternalMailboxService {
                 return bindings.save(current);
             });
             if (b==null) return Map.of();
-            int imported;
-            try { imported=syncMailbox(b); }
+            SyncOutcome outcome;
+            try { outcome=syncMailbox(b); }
             catch (Exception error) {
                 finishSync(b,false);
                 if (error instanceof ApiError api) throw api;
                 throw new ApiError(502,"IMAP同步中断，稍后可重试");
             }
             finishSync(b,true);
-            return Map.of("imported",imported,"binding",view(own(uid,id)));
+            return Map.of("imported",outcome.imported(),"skipped",outcome.skipped(),"more",outcome.more(),
+                "remaining",outcome.remaining(),"binding",view(own(uid,id)));
         } finally { syncing.remove(id); }
     }
+    /** What one sync run did, so the caller and the status text can report both progress and leftovers. */
+    record SyncOutcome(int imported,int skipped,boolean more,long remaining) {}
     private void finishSync(MailboxBinding expected,boolean success) {
         tx.executeWithoutResult(s -> {
             accounts.lock(expected.accountId).orElseThrow(ApiError::missing);
@@ -220,8 +232,16 @@ public class ExternalMailboxService {
                 });
         });
     }
-    private int syncMailbox(MailboxBinding b) {
-        int imported=0;
+    /**
+     * Drains the whole inbox backlog in one call instead of stopping after a single fixed batch, so "同步收件箱"
+     * actually finishes the mailbox. The run is still bounded by a message ceiling and a time budget; when either is
+     * reached the remaining count is reported and the scheduler continues on the next tick. Messages that cannot be
+     * stored at all (over the size limit, unparsable MIME, rejected content) are counted as skipped and the cursor
+     * moves past them: one such message must never freeze every later message. Timestamps come from the mail itself
+     * (the Date header, then the remote receipt time), never from the moment this import ran.
+     */
+    private SyncOutcome syncMailbox(MailboxBinding b) {
+        SyncRun run=new SyncRun();
         try (Store store=imapStore(b)) {
             store.connect(b.imapHost,b.imapPort,b.email,secrets.open(b.encryptedSecret));
             identify(store,b);
@@ -231,32 +251,90 @@ public class ExternalMailboxService {
                 long cursor=validity.equals(b.uidValidity) ? b.lastUid : 0;
                 long latest=uids.getUIDNext()-1;
                 if (latest < 0) latest=inbox.getMessageCount()==0 ? 0 : uids.getUID(inbox.getMessage(inbox.getMessageCount()));
-                long end=Math.min(cursor+200,Math.max(0,latest));
-                if (end > cursor) {
-                    Message[] batch=uids.getMessagesByUID(cursor+1,end);
-                    Arrays.sort(batch,Comparator.comparingLong(m -> { try { return uids.getUID(m); } catch (MessagingException e) { throw new IllegalStateException(e); } }));
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(runBudgetSeconds());
+                int ceiling=maxMessagesPerRun();
+                while (cursor < latest && !run.spent(deadline,ceiling)) {
+                    long end=Math.min(cursor+FETCH_BATCH,latest);
+                    Message[] batch=sortedByUid(uids,uids.getMessagesByUID(cursor+1,end));
+                    long reached=cursor; boolean complete=true;
                     for (Message message : batch) {
-                        if (message.isExpunged()) continue;
+                        if (run.spent(deadline,ceiling)) { complete=false; break; }
                         long uid=uids.getUID(message);
-                        String key="imap:"+AuthService.hash(b.accountId+":"+b.email+":"+validity+":"+uid);
-                        if (message.getSize() > 16*1024*1024) throw ApiError.bad("遇到超过16MB的远程邮件，同步已暂停");
-                        ByteArrayOutputStream out=new ByteArrayOutputStream();
-                        OutputStream bounded=new FilterOutputStream(out) {
-                            int size;
-                            @Override public void write(int value) throws IOException { if (++size > 16*1024*1024) throw new IOException("MIME too large"); out.write(value); }
-                            @Override public void write(byte[] bytes,int offset,int length) throws IOException { if ((size+=length)>16*1024*1024) throw new IOException("MIME too large"); out.write(bytes,offset,length); }
-                        };
-                        message.writeTo(bounded);
-                        if (mail.importExternal(b.accountId,b.email,out.toByteArray(),key,false)) imported++;
-                        checkpoint(b,validity,uid,"同步进行中");
+                        run.processed++;
+                        if (!message.isExpunged()) importOne(b,validity,uid,message,run);
+                        reached=uid;
+                        checkpoint(b,validity,reached,progressText(run));
                     }
-                    checkpoint(b,validity,end,"本批同步完成，导入 "+imported+" 封；可继续同步后续邮件");
-                } else checkpoint(b,validity,cursor,"收件箱已同步，无新邮件");
+                    // A whole batch of UID gaps exists nowhere on the server, so the cursor may jump to its end.
+                    cursor=complete ? end : reached;
+                    if (complete) checkpoint(b,validity,cursor,progressText(run));
+                }
+                long remaining=Math.max(0,latest-cursor);
+                checkpoint(b,validity,cursor,summaryText(run,remaining));
+                return new SyncOutcome(run.imported,run.skipped,remaining>0,remaining);
             } finally { inbox.close(false); }
-            return imported;
         } catch (Exception error) {
             throw new ApiError(502,"IMAP同步中断；已导入邮件保留，请检查网络或邮件大小后继续");
         }
+    }
+    /** Counters for one run; {@code processed} bounds the work when a mailbox holds a very large backlog. */
+    private static final class SyncRun {
+        int imported,skipped,processed;
+        boolean spent(long deadline,int ceiling) { return processed>=ceiling || System.nanoTime()-deadline>0; }
+    }
+    /** A message that cannot be stored at all: permanent for that message, so the cursor may advance past it. */
+    private static final class TooLarge extends IOException { TooLarge() { super("MIME too large"); } }
+    private void importOne(MailboxBinding b,String validity,long uid,Message message,SyncRun run) throws MessagingException {
+        String key="imap:"+AuthService.hash(b.accountId+":"+b.email+":"+validity+":"+uid);
+        try {
+            byte[] raw=readMessage(message);
+            if (mail.importExternal(b.accountId,b.email,raw,key,false,mailDate(message))) run.imported++;
+        } catch (TooLarge tooLarge) { run.skipped++; }
+        catch (ApiError rejected) {
+            // 404/409 mean the account or the binding changed; stopping is safer than skipping the whole mailbox.
+            if (rejected.status==404 || rejected.status==409) throw rejected;
+            run.skipped++;
+        } catch (MessagingException broken) { throw broken; }
+        catch (IOException broken) { throw new MessagingException("读取远程邮件失败",broken); }
+        catch (Exception broken) { throw new MessagingException("解析远程邮件失败",broken); }
+    }
+    private static byte[] readMessage(Message message) throws MessagingException, IOException {
+        long size=message.getSize();
+        if (size>MAX_MESSAGE_BYTES) throw new TooLarge();
+        ByteArrayOutputStream out=new ByteArrayOutputStream(size>0 ? (int)Math.min(size,1<<20) : 8192);
+        OutputStream bounded=new FilterOutputStream(out) {
+            long written;
+            @Override public void write(int value) throws IOException { if (++written > MAX_MESSAGE_BYTES) throw new TooLarge(); out.write(value); }
+            @Override public void write(byte[] bytes,int offset,int length) throws IOException {
+                if ((written+=length) > MAX_MESSAGE_BYTES) throw new TooLarge();
+                out.write(bytes,offset,length);
+            }
+        };
+        message.writeTo(bounded);
+        return out.toByteArray();
+    }
+    /** Remote receipt time first (IMAP INTERNALDATE); the Date header is only a fallback. */
+    private static Instant mailDate(Message message) {
+        try { Date received=message.getReceivedDate(); if (received!=null) return received.toInstant(); }
+        catch (Exception unparsable) { }
+        try { Date sent=message.getSentDate(); if (sent!=null) return sent.toInstant(); }
+        catch (Exception unparsable) { }
+        return null;
+    }
+    private static Message[] sortedByUid(UIDFolder uids,Message[] batch) {
+        Arrays.sort(batch,Comparator.comparingLong(m -> { try { return uids.getUID(m); } catch (MessagingException e) { throw new IllegalStateException(e); } }));
+        return batch;
+    }
+    private static String progressText(SyncRun run) {
+        StringBuilder text=new StringBuilder("同步进行中：已导入 ").append(run.imported).append(" 封");
+        if (run.skipped>0) text.append("，跳过 ").append(run.skipped).append(" 封");
+        return text.toString();
+    }
+    private static String summaryText(SyncRun run,long remaining) {
+        if (remaining>0) return "本次导入 "+run.imported+" 封"+(run.skipped>0 ? "，跳过 "+run.skipped+" 封" : "")
+            +"；还有 "+remaining+" 封待导入，将继续同步";
+        if (run.imported==0 && run.skipped==0) return "收件箱已同步，无新邮件";
+        return "收件箱已同步完成，本次导入 "+run.imported+" 封"+(run.skipped>0 ? "，跳过 "+run.skipped+" 封（超过16MB或无法解析）" : "");
     }
     private void identify(Store store,MailboxBinding b) throws MessagingException {
         if ("163".equals(b.provider) && store instanceof org.eclipse.angus.mail.imap.IMAPStore imap && imap.hasCapability("ID"))

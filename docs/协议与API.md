@@ -65,13 +65,13 @@ stateDiagram-v2
 | POST /mailbox-binding | 兼容新增绑定接口；provider=qq/163/gmail、email、secret；官方TLS服务器，验证SMTP/IMAP后保存 |
 | PUT /mailbox-binding | 修改本人当前绑定地址/授权码，字段同POST；先验证成功再替换，失败保留旧绑定；同邮箱保留同步进度，换邮箱重置进度 |
 | DELETE /mailbox-binding | 删除本人当前绑定，剩余最早项成为当前 |
-| POST /mailbox-binding/sync | 同步当前绑定本批INBOX，返回imported和binding |
+| POST /mailbox-binding/sync | 同步当前绑定INBOX（一次取完积压），返回imported、skipped、more、remaining和binding |
 | GET /mailbox-bindings | 本人全部绑定摘要数组，含id/active/email/同步进度，不返回授权码或密文 |
 | POST /mailbox-bindings | 新增一项；与单数POST相同验证，第一项自动当前，最多20项，同地址409 |
 | PUT /mailbox-bindings/{id} | 验证后修改本人指定绑定；同地址保留进度，换地址重置；失败保留/并发冲突409 |
 | POST /mailbox-bindings/{id}/activate | 切换当前绑定，账户锁内保证恰好一个当前项 |
 | DELETE /mailbox-bindings/{id} | 仅删除本人指定项，当前项删除后选择剩余最早项，历史邮件保留 |
-| POST /mailbox-bindings/{id}/sync | 同步本人指定项；每项独立进度，同项同步互斥；越权404 |
+| POST /mailbox-bindings/{id}/sync | 同步本人指定项；一次取完积压，单轮受消息数/时间预算限制，未收完时more=true并给出remaining；每项独立进度，同项同步互斥；越权404 |
 | GET /deliveries | 本人最近20条摘要，不返回MIME |
 | GET /deliveries/{id} | 本人任务状态，越权404 |
 

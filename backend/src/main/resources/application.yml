@@ -33,6 +33,9 @@ mail-system:
     interval-seconds: ${MAIL_AUTO_SYNC_INTERVAL_SECONDS:60}
     scan-delay-ms: 5000
     initial-delay-ms: 15000
+    # One sync run drains the backlog until it reaches this ceiling or the time budget.
+    max-messages-per-run: ${MAIL_SYNC_MAX_MESSAGES_PER_RUN:1000}
+    run-budget-seconds: ${MAIL_SYNC_RUN_BUDGET_SECONDS:60}
   smtp:
     port: 2525
     bind-address: 127.0.0.1

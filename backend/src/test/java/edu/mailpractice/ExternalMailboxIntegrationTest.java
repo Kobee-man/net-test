@@ -14,6 +14,7 @@ import javax.net.ssl.*;
 import java.io.*;
 import java.nio.file.*;
 import java.security.*;
+import java.time.Instant;
 import java.util.*;
 import static org.assertj.core.api.Assertions.*;
 
@@ -177,5 +178,55 @@ class ExternalMailboxIntegrationTest {
         external.autoSync(user.id,b.id,true); auth.deactivate(user);
         assertThat(bindings.dueForSync(java.time.Instant.now().plusSeconds(3600),org.springframework.data.domain.PageRequest.of(0,100)))
             .noneMatch(t -> t.getId().equals(b.id));
+    }
+    void deliver(GreenMailUser mailbox,String from,String subject,String body,Instant date) throws Exception {
+        MimeMessage incoming=new MimeMessage(Session.getInstance(new Properties())); incoming.setFrom(from);
+        incoming.setRecipients(Message.RecipientType.TO,mailbox.getEmail());
+        incoming.setSubject(subject,"UTF-8"); incoming.setText(body,"UTF-8");
+        incoming.setSentDate(java.util.Date.from(date)); incoming.saveChanges(); mailbox.deliver(incoming);
+    }
+    @Test void importedMailKeepsItsOwnTimestampAndSortsNewestFirstInsteadOfImportOrder() throws Exception {
+        Account user=user(); GreenMailUser remote=green.setUser("dated@example.org","dated@example.org",password);
+        testBinding(user,"dated@example.org");
+        Instant newest=Instant.now().minus(1,java.time.temporal.ChronoUnit.DAYS);
+        Instant middle=Instant.now().minus(3,java.time.temporal.ChronoUnit.DAYS);
+        Instant oldest=Instant.now().minus(9,java.time.temporal.ChronoUnit.DAYS);
+        // Delivery order deliberately disagrees with mail time order: import order must not decide the listing.
+        deliver(remote,"friend@example.org","最新一封","正文",newest);
+        deliver(remote,"friend@example.org","最旧一封","正文",oldest);
+        deliver(remote,"friend@example.org","居中一封","正文",middle);
+        Map<String,Object> result=external.sync(user);
+        assertThat(result.get("imported")).isEqualTo(3); assertThat(result.get("more")).isEqualTo(false);
+        List<?> items=(List<?>)((Map<?,?>)mail.list(user.id,"INBOX","","",null,null,0)).get("items");
+        List<String> subjects=items.stream().map(item -> ((Map<?,?>)item).get("subject").toString()).toList();
+        assertThat(subjects).containsExactly("最新一封","居中一封","最旧一封");
+        Instant stored=(Instant)((Map<?,?>)mail.detail(user.id,(Long)((Map<?,?>)items.get(2)).get("id"))).get("receivedAt");
+        assertThat(stored).isCloseTo(oldest,within(1,java.time.temporal.ChronoUnit.SECONDS));
+    }
+    @Test void oneSyncRunImportsAWholeBacklogLargerThanASingleFetchBatch() throws Exception {
+        Account user=user(); GreenMailUser remote=green.setUser("backlog@example.org","backlog@example.org",password);
+        testBinding(user,"backlog@example.org");
+        int total=ExternalMailboxService.FETCH_BATCH+5;
+        Instant base=Instant.now().minus(30,java.time.temporal.ChronoUnit.DAYS);
+        for (int i=0;i<total;i++) deliver(remote,"friend@example.org","积压"+i,"正文"+i,base.plus(i,java.time.temporal.ChronoUnit.MINUTES));
+        Map<String,Object> result=external.sync(user);
+        assertThat(result.get("imported")).isEqualTo(total);
+        assertThat(result.get("more")).isEqualTo(false); assertThat(result.get("remaining")).isEqualTo(0L);
+        assertThat(mail.counts(user.id).get("INBOX")).isEqualTo((long)total);
+        assertThat(external.sync(user).get("imported")).isEqualTo(0);
+    }
+    @Test void messageThatCannotBeStoredIsSkippedWithoutBlockingEveryLaterMessage() throws Exception {
+        Account user=user(); GreenMailUser remote=green.setUser("poison@example.org","poison@example.org",password);
+        testBinding(user,"poison@example.org");
+        Instant base=Instant.now().minus(2,java.time.temporal.ChronoUnit.DAYS);
+        deliver(remote,"friend@example.org","正常一","正文",base);
+        // A 400-character subject is rejected by the store, which used to abort the run and freeze the cursor.
+        deliver(remote,"friend@example.org","长".repeat(400),"正文",base.plus(1,java.time.temporal.ChronoUnit.MINUTES));
+        deliver(remote,"friend@example.org","正常二","正文",base.plus(2,java.time.temporal.ChronoUnit.MINUTES));
+        Map<String,Object> result=external.sync(user);
+        assertThat(result.get("imported")).isEqualTo(2); assertThat(result.get("skipped")).isEqualTo(1);
+        assertThat(mail.counts(user.id).get("INBOX")).isEqualTo(2L);
+        assertThat(external.sync(user).get("imported")).isEqualTo(0);
+        assertThat(mail.counts(user.id).get("INBOX")).isEqualTo(2L);
     }
 }
