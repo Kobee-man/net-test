@@ -1,11 +1,15 @@
 .env
 data/
+backend/data/
 backend/target/
 frontend/node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 *.log
+*.mv.db
 .idea/
 .DS_Store
 .worktrees/
+__pycache__/
+*.pyc

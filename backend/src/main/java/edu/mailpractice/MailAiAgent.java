@@ -11,25 +11,24 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 /**
- * The mail-security agent: a bounded tool-calling loop around DeepSeek.
+ * The mail-security agent: a bounded tool-calling loop over the user's own provider key.
  *
  * <p>The model is not asked to "just read the email". It receives four local tools — header profile,
- * link inspection, keyword candidates and the rule baseline — and must call them before answering.
- * This keeps the expensive model on reasoning and explanation while the deterministic rules provide
- * evidence, and it means the same email always has a defensible offline verdict.
+ * link inspection, keyword candidates and the rule baseline — and must call them before answering. This
+ * keeps the model on reasoning and explanation while deterministic rules provide evidence, and means the
+ * same email always has a defensible offline verdict if the user's key or provider fails.
  *
  * <p>Hard bounds: at most {@code maxAgentSteps} tool rounds, one final JSON round, 900 output tokens per
- * call, a strict response schema, and a conservative merge that cannot downgrade a rule-confirmed phishing
- * message to safe.
+ * call, a strict response schema, and a conservative merge that cannot downgrade rule-confirmed phishing.
  */
 @Component
 public class MailAiAgent {
-    private final DeepSeekClient client;
+    private final AiChatClient client;
     private final ObjectMapper json;
     private final String localDomain;
     private final int maxAgentSteps;
 
-    public MailAiAgent(DeepSeekClient client, ObjectMapper json,
+    public MailAiAgent(AiChatClient client, ObjectMapper json,
                        @Value("${mail-system.domain:campus.test}") String localDomain,
                        @Value("${mail-system.ai.max-agent-steps:3}") int maxAgentSteps) {
         this.client = client;
@@ -40,33 +39,29 @@ public class MailAiAgent {
 
     record Result(String riskLevel, int riskScore, String category, String summary,
                   List<String> reasons, List<AiRules.Keyword> keywords,
-                  String engine, String model, String note, List<String> trace) {}
+                  String engine, String provider, String model, String note, List<String> trace) {}
 
-    public boolean configured() { return client.configured(); }
-
-    public String model() { return client.model(); }
-
-    /** Runs the agent, or returns the rule baseline when the model is not configured or fails. */
-    public Result analyze(MailMessage message, List<Attachment> files, AiRules.Assessment baseline) {
-        if (!client.configured()) return fallback(baseline, "未配置 DEEPSEEK_API_KEY，本次使用本地规则引擎");
+    /** Runs the agent with the caller's credentials, or returns the rule baseline when the provider fails. */
+    public Result analyze(AiCredentials credentials, MailMessage message, List<Attachment> files,
+                          AiRules.Assessment baseline) {
         List<String> trace = new ArrayList<>();
         try {
-            return run(message, files, baseline, trace);
-        } catch (DeepSeekClient.AiUnavailable unavailable) {
+            return run(credentials, message, files, baseline, trace);
+        } catch (AiChatClient.AiUnavailable unavailable) {
             return fallback(baseline, "AI 服务暂不可用，已回退本地规则引擎：" + unavailable.getMessage());
         } catch (RuntimeException unexpected) {
             return fallback(baseline, "AI 分析异常，已回退本地规则引擎");
         }
     }
 
-    private Result run(MailMessage message, List<Attachment> files, AiRules.Assessment baseline,
-                       List<String> trace) {
+    private Result run(AiCredentials credentials, MailMessage message, List<Attachment> files,
+                       AiRules.Assessment baseline, List<String> trace) {
         List<Map<String, Object>> messages = new ArrayList<>();
         messages.add(Map.of("role", "system", "content", systemPrompt()));
         messages.add(Map.of("role", "user", "content", mailContext(message, files)));
 
         for (int step = 0; step < maxAgentSteps; step++) {
-            JsonNode reply = client.chat(messages, tools(), false);
+            JsonNode reply = client.chat(credentials, messages, tools(), false);
             Map<String, Object> assistant = new LinkedHashMap<>();
             assistant.put("role", "assistant");
             assistant.put("content", reply.path("content").isNull() ? "" : reply.path("content").asText(""));
@@ -89,9 +84,9 @@ public class MailAiAgent {
             "请基于以上工具结果给出最终结论，只输出一个 JSON 对象，字段为 riskLevel(SAFE|SUSPICIOUS|PHISHING)、"
                 + "riskScore(0-100 的整数)、category(不超过 12 字)、summary(不超过 120 字)、"
                 + "reasons(最多 6 条，每条不超过 80 字)、keywords(3-8 个词，每个不超过 16 字)。不要输出 JSON 以外的文字。"));
-        JsonNode finalReply = client.chat(messages, null, true);
+        JsonNode finalReply = client.chat(credentials, messages, null, true);
         JsonNode parsed = parseObject(finalReply.path("content").asText(""));
-        return reconcile(baseline, parsed, trace);
+        return reconcile(credentials, baseline, parsed, trace);
     }
 
     private String systemPrompt() {
@@ -177,15 +172,15 @@ public class MailAiAgent {
     private JsonNode parseObject(String text) {
         String value = text == null ? "" : text.strip();
         int start = value.indexOf('{'), end = value.lastIndexOf('}');
-        if (start < 0 || end <= start) throw new DeepSeekClient.AiUnavailable("AI 未返回结构化结论");
+        if (start < 0 || end <= start) throw new AiChatClient.AiUnavailable("AI 未返回结构化结论");
         try {
             JsonNode node = json.readTree(value.substring(start, end + 1));
-            if (!node.isObject()) throw new DeepSeekClient.AiUnavailable("AI 结论不是 JSON 对象");
+            if (!node.isObject()) throw new AiChatClient.AiUnavailable("AI 结论不是 JSON 对象");
             return node;
-        } catch (DeepSeekClient.AiUnavailable unavailable) {
+        } catch (AiChatClient.AiUnavailable unavailable) {
             throw unavailable;
         } catch (Exception malformed) {
-            throw new DeepSeekClient.AiUnavailable("AI 结论无法解析为 JSON");
+            throw new AiChatClient.AiUnavailable("AI 结论无法解析为 JSON");
         }
     }
 
@@ -193,7 +188,8 @@ public class MailAiAgent {
      * Trust the model for nuance but never let it silently downgrade rule-confirmed phishing; the level is
      * always derived from the merged score so level and number cannot contradict each other.
      */
-    private Result reconcile(AiRules.Assessment baseline, JsonNode parsed, List<String> trace) {
+    private Result reconcile(AiCredentials credentials, AiRules.Assessment baseline, JsonNode parsed,
+                             List<String> trace) {
         int score = parsed.path("riskScore").asInt(baseline.riskScore());
         score = Math.max(0, Math.min(100, score));
         List<String> reasons = strings(parsed.path("reasons"), 6, 80);
@@ -212,7 +208,7 @@ public class MailAiAgent {
         List<AiRules.Keyword> keywords = keywords(parsed.path("keywords"));
         if (keywords.isEmpty()) keywords = baseline.keywords();
         return new Result(level, score, category, summary, reasons, keywords,
-            "DEEPSEEK", client.model(), null, List.copyOf(new LinkedHashSet<>(trace)));
+            "AI", credentials.provider(), credentials.model(), null, List.copyOf(new LinkedHashSet<>(trace)));
     }
 
     private List<AiRules.Keyword> keywords(JsonNode node) {
@@ -247,6 +243,6 @@ public class MailAiAgent {
 
     private Result fallback(AiRules.Assessment baseline, String note) {
         return new Result(baseline.riskLevel(), baseline.riskScore(), baseline.category(), baseline.summary(),
-            baseline.reasons(), baseline.keywords(), "RULES", "", note, List.of());
+            baseline.reasons(), baseline.keywords(), "RULES", null, null, note, List.of());
     }
 }

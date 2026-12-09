@@ -92,3 +92,21 @@ stateDiagram-v2
 现有附件HTTP接口保持不变：POST multipart上传，GET鉴权下载，DELETE本人暂存附件；下载Content-Disposition为attachment。预览使用同一鉴权GET读取Blob，不创建公开预览URL。前端只对已验证文件头的PNG/JPEG/GIF/WebP生成图片Blob，其余允许的小UTF-8文本按转义文本展示。草稿POST补齐最多10个附件/总量10MB服务端验证。
 
 body仍为文本，支持[链接文字](http(s)地址)及裸http(s)/单地址mailto；不会改变数据库字段或原有请求指纹。新发MIME为mixed嵌套alternative（text/plain与转义生成的text/html），附件仍为独立part。HTML-only新来信用jsoup转换为文本与允许链接，收到HTML不直接返回/执行为网页。既有旧邮件不回填丢失的href；查看《附件与超链接使用说明》。
+
+## AI 研判与密钥接口（2026-12-09 增量）
+
+| 方法/路径（前缀/api） | 用途 |
+|---|---|
+| GET /mail/{entryId}/ai | 读取本人对某封邮件的缓存结论：`{analysis, aiConfigured, provider, providerLabel, model, maskedKey, agentRemaining}`；未分析过时 `analysis` 为 null |
+| POST /mail/{entryId}/ai | 请求体 `{"mode":"rules"}` 或 `{"mode":"agent"}`；生成/更新缓存并返回同样结构，另含 `trace`（本次 agent 调用过的工具名） |
+| GET /ai/settings | 当前用户的密钥状态与平台目录：`{configured, provider, providerLabel, model, maskedKey, updatedAt, verifiedAt, verifyOnSave, providers[]}` |
+| PUT /ai/settings | JSON `{provider, model, apiKey}`；空 `apiKey` 表示沿用已保存密钥；保存前做一次最小验证 |
+| DELETE /ai/settings | 删除本人密钥，AI 深度研判立即停用 |
+
+`analysis` 含 messageId、riskLevel（SAFE/SUSPICIOUS/PHISHING）、riskScore（0–100）、category、summary、reasons[]、keywords[{term,count,weight}]、engine（RULES/AI）、provider、providerLabel、model、note、createdAt、updatedAt。所有字段有长度与数量上限；`note` 记录降级原因（供应商超时、限流、保守上调等），不包含密钥或邮件正文。
+
+密钥：平台必须是 `AiProviders` 目录中的 7 个之一（DeepSeek、Moonshot、智谱、百炼、硅基流动、OpenRouter、OpenAI），接口地址固定，模型名可改；保存时用该密钥调用一次平台验证，失败返回 400 且不写入。密钥 AES-GCM 加密入库，响应只含后四位掩码，任何接口都不返回明文。
+
+权限与错误：仅能分析本人收件箱条目，跨账户404；未登录401；`mode` 非 rules/agent 返回400；未配置密钥时 `mode=agent` 返回400并提示去“账户设置 → AI 服务密钥”；未知平台或非法模型名400；限流：密钥设置10次/分钟、AI 分析30次/分钟/账户（429），深度研判另有每账户每小时40次上限（429）。`rules` 模式不联网；`agent` 模式只在用户已配置密钥时调用其平台，失败自动回退规则并返回 `engine=RULES` 与 `note`。列表接口在已分析邮件上额外返回 `riskLevel`，未分析则不带该字段。
+
+评分规则、agent 工具与提示词约束见《AI辅助研判与关键词》。

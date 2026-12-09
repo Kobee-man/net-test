@@ -21,6 +21,22 @@ if (!TOKEN) {
 }
 fs.mkdirSync(SHOTS, { recursive: true })
 
+/** Reuse an already installed Chromium when the bundled one is missing (offline machines). */
+function findChromium() {
+  const root = path.join(process.env.LOCALAPPDATA || '', 'ms-playwright')
+  if (!root || !fs.existsSync(root)) return undefined
+  const folders = fs.readdirSync(root).filter(name => name.startsWith('chromium-')).sort().reverse()
+  const relatives = ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe', 'chrome-linux/chrome',
+    'chrome-mac/Chromium.app/Contents/MacOS/Chromium']
+  for (const folder of folders) {
+    for (const relative of relatives) {
+      const full = path.join(root, folder, relative)
+      if (fs.existsSync(full)) return full
+    }
+  }
+  return undefined
+}
+
 function shanghaiNow() {
   const now = new Date()
   return new Date(now.getTime() + 8 * 3600 * 1000).toISOString().replace('Z', '+08:00')
@@ -44,9 +60,14 @@ async function run(browser, label, viewport) {
   await page.waitForFunction(() => !document.querySelector('.ai-insight .ai-muted'), null, { timeout: 20000 })
   const pill = ((await page.locator('.ai-insight .risk-pill').textContent()) || '').trim()
   const summary = ((await page.locator('.ai-insight .ai-summary').textContent()) || '').trim()
+  const engine = ((await page.locator('.ai-insight .ai-engine').textContent()) || '').trim()
   const keywords = await page.locator('.ai-insight .keyword-chip').allTextContents()
   const reasons = await page.locator('.ai-insight .ai-reasons li').allTextContents()
+  const card = page.locator('.ai-insight')
+  await card.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
   await page.screenshot({ path: path.join(SHOTS, `ai-insight-${label}.png`) })
+  await card.screenshot({ path: path.join(SHOTS, `ai-insight-card-${label}.png`) })
 
   await page.locator('.ai-insight .primary-action').click()
   await page.waitForFunction(() => {
@@ -54,21 +75,27 @@ async function run(browser, label, viewport) {
     return button && !button.disabled && button.textContent.includes('AI 深度研判')
   }, null, { timeout: 90000 })
   const note = ((await page.locator('.ai-insight .ai-note').first().textContent().catch(() => '')) || '').trim()
-  await page.screenshot({ path: path.join(SHOTS, `ai-insight-deep-${label}.png`) })
+  const notes = await page.locator('.ai-insight .ai-note').allTextContents()
+  const agentTrace = notes.map(value => value.trim()).find(value => value.startsWith('Agent 已调用')) || ''
+  await page.waitForTimeout(300)
+  await card.screenshot({ path: path.join(SHOTS, `ai-insight-deep-${label}.png`) })
 
   await context.close()
   return {
-    label, viewport, badge, pill, summary,
+    label, viewport, badge, pill, summary, engine,
     keywords: keywords.map(value => value.replace(/\s+/g, ' ').trim()),
     reasons: reasons.map(value => value.trim()).filter(Boolean),
     deepNote: note,
+    agentTrace,
     consoleErrors: errors,
-    screenshots: [`ai-risk-list-${label}.png`, `ai-insight-${label}.png`, `ai-insight-deep-${label}.png`],
+    screenshots: [`ai-risk-list-${label}.png`, `ai-insight-${label}.png`,
+      `ai-insight-card-${label}.png`, `ai-insight-deep-${label}.png`],
   }
 }
 
 ;(async () => {
-  const browser = await chromium.launch({ headless: true })
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || findChromium()
+  const browser = await chromium.launch({ headless: true, executablePath })
   try {
     const desktop = await run(browser, 'desktop', { width: 1440, height: 960 })
     const mobile = await run(browser, 'mobile', { width: 390, height: 844 })
@@ -82,8 +109,10 @@ async function run(browser, label, viewport) {
     fs.writeFileSync(REPORT, JSON.stringify(report, null, 2) + '\n', 'utf8')
     console.log(JSON.stringify({
       passed: report.passed,
-      desktop: { badge: desktop.badge, pill: desktop.pill, keywords: desktop.keywords.length, errors: desktop.consoleErrors.length },
-      mobile: { badge: mobile.badge, pill: mobile.pill, keywords: mobile.keywords.length, errors: mobile.consoleErrors.length },
+      desktop: { badge: desktop.badge, pill: desktop.pill, engine: desktop.engine,
+        keywords: desktop.keywords.length, trace: desktop.agentTrace, errors: desktop.consoleErrors.length },
+      mobile: { badge: mobile.badge, pill: mobile.pill, engine: mobile.engine,
+        keywords: mobile.keywords.length, trace: mobile.agentTrace, errors: mobile.consoleErrors.length },
       deepNote: desktop.deepNote,
     }, null, 2))
     process.exit(report.passed ? 0 : 1)

@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-12-09T14:34:20.741+08:00",
+  "passed": true,
+  "initially_configured": false,
+  "guide_links": 7,
+  "provider": "DeepSeek 深度求索",
+  "masked_key": "••••5247",
+  "engine_before_deep": "本地规则引擎",
+  "engine_after_deep": "DeepSeek 深度求索 · deepseek-chat · ••••5247",
+  "pill": "疑似钓鱼 · 70",
+  "keywords": 8,
+  "agent_trace": "Agent 已调用：发件人画像 · 链接检查 · 关键词候选 · 本地规则",
+  "key_removed": true,
+  "no_key_button": "配置密钥以启用 AI",
+  "no_key_note": "本地规则与关键词不需要密钥。AI 深度研判使用你自己的平台密钥并按平台计费，可到“账户设置 → AI 服务密钥”配置。",
+  "consoleErrors": [],
+  "mobileConsoleErrors": [],
+  "screenshots": [
+    "ai-key-settings-empty-desktop.png",
+    "ai-key-guide-desktop.png",
+    "ai-key-settings-configured-desktop.png",
+    "ai-insight-byok-desktop.png",
+    "ai-insight-nokey-desktop.png",
+    "ai-key-settings-mobile.png"
+  ],
+  "note": "密钥由脚本从环境变量读取，未写入仓库、报告或截图；验证通过后已通过界面删除。"
+}

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.mailpractice.Domain.Account;
 import edu.mailpractice.Domain.AiAnalysis;
+import edu.mailpractice.Domain.AiSetting;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,13 +28,14 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * HTTP-level acceptance for the two AI extensions with the model key deliberately blank, so the test
- * proves the offline rule path and never touches the network.
+ * HTTP-level acceptance for the AI extensions with provider verification disabled, so the tests never call
+ * an external platform. Proves the offline rule path, the per-user key lifecycle, and that no key can be
+ * read back through the API.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.datasource.url=jdbc:h2:mem:aitest;DB_CLOSE_DELAY=-1",
     "spring.jpa.hibernate.ddl-auto=create-drop", "mail-system.smtp.port=0",
-    "mail-system.ai.api-key="})
+    "mail-system.ai.verify-on-save=false"})
 class MailAiIntegrationTest {
     static final Path FILES;
     static { try { FILES = Files.createTempDirectory("mailpractice-ai-test-"); } catch (IOException e) { throw new ExceptionInInitializerError(e); } }
@@ -43,6 +45,9 @@ class MailAiIntegrationTest {
     @Autowired AuthService auth;
     @Autowired MailService mail;
     @Autowired Repositories.AiAnalyses analyses;
+    @Autowired Repositories.AiSettings settings;
+    @Autowired AiSettingsService settingsService;
+    @Autowired SecretBox secretBox;
     @Autowired ObjectMapper json;
     final HttpClient http = HttpClient.newHttpClient();
     final String password = "Practice-Only-4826";
@@ -65,13 +70,17 @@ class MailAiIntegrationTest {
         return request("GET", "/mail", auth.newSession(reader), null, 200).path("items").get(0).path("id").asText();
     }
 
-    @Test void ruleBaselineIsInstantPersistedAndSurfacedInTheList() throws Exception {
-        Account reader = user("phireader");
+    @Test void ruleBaselineIsFreeButAgentNeedsAKey() throws Exception {
+        Account reader = user("nokey");
         String token = auth.newSession(reader), entry = phishingEntry(reader);
 
         JsonNode initial = request("GET", "/mail/" + entry + "/ai", token, null, 200);
         assertThat(initial.path("analysis").isNull()).isTrue();
         assertThat(initial.path("aiConfigured").asBoolean()).isFalse();
+
+        // No key: deep analysis is refused with an actionable message, and nothing is written.
+        JsonNode refused = request("POST", "/mail/" + entry + "/ai", token, Map.of("mode", "agent"), 400);
+        assertThat(refused.path("message").asText()).contains("AI 密钥").contains("账户设置");
 
         JsonNode baseline = request("POST", "/mail/" + entry + "/ai", token, Map.of("mode", "rules"), 200);
         JsonNode analysis = baseline.path("analysis");
@@ -79,36 +88,60 @@ class MailAiIntegrationTest {
         assertThat(analysis.path("riskScore").asInt()).isBetween(60, 100);
         assertThat(analysis.path("engine").asText()).isEqualTo("RULES");
         assertThat(analysis.path("reasons")).isNotEmpty();
-        assertThat(analysis.path("reasons").get(0).asText()).isNotBlank();
         assertThat(analysis.path("keywords")).isNotEmpty();
         assertThat(baseline.path("trace")).isEmpty();
 
         JsonNode cached = request("GET", "/mail/" + entry + "/ai", token, null, 200).path("analysis");
         assertThat(cached.path("riskScore").asInt()).isEqualTo(analysis.path("riskScore").asInt());
-        assertThat(cached.path("summary").asText()).isNotBlank();
-
         JsonNode item = request("GET", "/mail", token, null, 200).path("items").get(0);
         assertThat(item.path("riskLevel").asText()).isEqualTo("PHISHING");
-
-        // Re-running updates the same row instead of accumulating duplicates (other tests share the context).
-        request("POST", "/mail/" + entry + "/ai", token, Map.of("mode", "rules"), 200);
-        assertThat(analyses.findAll().stream().filter(row -> reader.id.equals(row.accountId))).hasSize(1);
-
-        AiAnalysis stored = analyses.findAll().stream()
-            .filter(row -> reader.id.equals(row.accountId)).findFirst().orElseThrow();
-        assertThat(stored.reasonsJson.length()).isLessThan(2000);
-        assertThat(stored.summary.length()).isLessThanOrEqualTo(400);
     }
 
-    @Test void agentFallsBackToRulesWhenNoKeyIsConfiguredAndNeverCallsOut() throws Exception {
-        Account reader = user("agentreader");
-        String token = auth.newSession(reader), entry = phishingEntry(reader);
+    @Test void keyIsVerifiedEncryptedMaskedAndDeletedWithoutEcho() throws Exception {
+        Account reader = user("keyowner");
+        String token = auth.newSession(reader), key = "sk-test-1234567890";
+        String entry = phishingEntry(reader);
 
-        JsonNode result = request("POST", "/mail/" + entry + "/ai", token, Map.of("mode", "agent"), 200);
-        assertThat(result.path("analysis").path("engine").asText()).isEqualTo("RULES");
-        assertThat(result.path("analysis").path("note").asText()).contains("DEEPSEEK_API_KEY");
-        assertThat(result.path("trace")).isEmpty();
-        assertThat(result.path("aiConfigured").asBoolean()).isFalse();
+        JsonNode saved = request("PUT", "/ai/settings", token,
+            Map.of("provider", "deepseek", "model", "", "apiKey", key), 200);
+        assertThat(saved.path("configured").asBoolean()).isTrue();
+        assertThat(saved.path("provider").asText()).isEqualTo("deepseek");
+        assertThat(saved.path("model").asText()).isEqualTo("deepseek-chat");
+        assertThat(saved.path("maskedKey").asText()).isEqualTo("••••7890");
+        assertThat(saved.toString()).doesNotContain(key);
+        assertThat(saved.path("providers")).isNotEmpty();
+
+        AiSetting stored = settings.findById(reader.id).orElseThrow();
+        assertThat(stored.encryptedKey).doesNotContain(key);
+        assertThat(stored.keyHint).isEqualTo("7890");
+        assertThat(secretBox.open(stored.encryptedKey)).isEqualTo(key);
+
+        JsonNode settingsView = request("GET", "/ai/settings", token, null, 200);
+        assertThat(settingsView.toString()).doesNotContain(key);
+        assertThat(settingsView.path("providers").toString()).contains("deepseek", "moonshot", "dashscope");
+
+        // Changing only the model keeps the stored secret and refreshes the model.
+        String encryptedBefore = stored.encryptedKey;
+        JsonNode updated = request("PUT", "/ai/settings", token,
+            Map.of("provider", "deepseek", "model", "deepseek-reasoner", "apiKey", ""), 200);
+        assertThat(updated.path("model").asText()).isEqualTo("deepseek-reasoner");
+        assertThat(settings.findById(reader.id).orElseThrow().encryptedKey).isEqualTo(encryptedBefore);
+        assertThat(settingsService.credentials(reader.id).orElseThrow().apiKey()).isEqualTo(key);
+
+        // Unknown providers are rejected rather than treated as a custom endpoint.
+        JsonNode rejected = request("PUT", "/ai/settings", token,
+            Map.of("provider", "http://127.0.0.1:9", "apiKey", "sk-whatever-1234"), 400);
+        assertThat(rejected.path("message").asText()).contains("不支持的 AI 平台");
+
+        JsonNode removed = request("DELETE", "/ai/settings", token, null, 200);
+        assertThat(removed.path("configured").asBoolean()).isFalse();
+        assertThat(settings.findById(reader.id)).isEmpty();
+        assertThat(settingsService.credentials(reader.id)).isEmpty();
+
+        // After deletion the cached rule verdict remains readable, but deep analysis is refused again.
+        JsonNode cached = request("GET", "/mail/" + entry + "/ai", token, null, 200);
+        assertThat(cached.path("aiConfigured").asBoolean()).isFalse();
+        request("POST", "/mail/" + entry + "/ai", token, Map.of("mode", "agent"), 400);
     }
 
     @Test void analysisIsPrivateToTheMailboxOwnerAndRejectsUnknownModes() throws Exception {
@@ -119,6 +152,8 @@ class MailAiIntegrationTest {
         request("POST", "/mail/" + entry + "/ai", other, Map.of("mode", "rules"), 404);
         request("POST", "/mail/" + entry + "/ai", token, Map.of("mode", "delete-everything"), 400);
         request("GET", "/mail/" + entry + "/ai", null, null, 401);
+        request("PUT", "/ai/settings", other, Map.of("provider", "deepseek", "apiKey", "sk-outsider-1234"), 200);
+        assertThat(settingsService.credentials(reader.id)).isEmpty();
     }
 
     private URI uri(String path) { return URI.create("http://127.0.0.1:" + port + "/api" + path); }

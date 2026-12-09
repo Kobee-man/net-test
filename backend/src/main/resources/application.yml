@@ -37,10 +37,8 @@ mail-system:
     port: 2525
     bind-address: 127.0.0.1
   ai:
-    # Only read from the environment; never commit a real key. Blank means the offline rule engine is used.
-    api-key: ${DEEPSEEK_API_KEY:}
-    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
-    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    # Each user supplies their own provider key in 账户设置 → AI 服务密钥. The server holds no shared key.
     timeout-seconds: ${MAIL_AI_TIMEOUT_SECONDS:45}
     max-agent-steps: ${MAIL_AI_MAX_AGENT_STEPS:3}
     max-agent-calls-per-hour: ${MAIL_AI_MAX_AGENT_CALLS_PER_HOUR:40}
+    verify-on-save: ${MAIL_AI_VERIFY_ON_SAVE:true}

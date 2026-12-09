@@ -15,14 +15,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * Orchestrates the two extension features:
  *
  * <ul>
- *   <li><b>垃圾/钓鱼甄别</b> — instant local rule baseline, optional DeepSeek agent analysis, cached per
- *       user and message so list badges stay consistent without re-running anything.</li>
+ *   <li><b>垃圾/钓鱼甄别</b> — instant local rule baseline, then an optional agent analysis on the user's
+ *       own provider key, cached per user and message so list badges stay consistent.</li>
  *   <li><b>快速关键词提取</b> — part of every baseline, so keywords appear immediately on open and never
  *       depend on a paid API call.</li>
  * </ul>
  *
  * <p>Ownership is enforced through the caller's mailbox entry, never through a caller-supplied message id.
- * The stored analysis contains only the verdict and extracted terms, never the mail body or any key material.
+ * Deep analysis requires that same user to have configured a key: the service never falls back to a shared
+ * server key. The stored analysis contains only the verdict and extracted terms, never the mail body or key.
  */
 @Service
 public class MailAiService {
@@ -30,6 +31,7 @@ public class MailAiService {
     private final Repositories.Messages messages;
     private final Repositories.Attachments attachments;
     private final Repositories.AiAnalyses analyses;
+    private final AiSettingsService settings;
     private final MailAiAgent agent;
     private final ObjectMapper json;
     private final String localDomain;
@@ -38,27 +40,31 @@ public class MailAiService {
 
     public MailAiService(Repositories.Entries entries, Repositories.Messages messages,
                          Repositories.Attachments attachments, Repositories.AiAnalyses analyses,
-                         MailAiAgent agent, ObjectMapper json,
+                         AiSettingsService settings, MailAiAgent agent, ObjectMapper json,
                          @Value("${mail-system.domain:campus.test}") String localDomain,
                          @Value("${mail-system.ai.max-agent-calls-per-hour:40}") int agentCallsPerHour) {
         this.entries = entries; this.messages = messages; this.attachments = attachments;
-        this.analyses = analyses; this.agent = agent; this.json = json;
+        this.analyses = analyses; this.settings = settings; this.agent = agent; this.json = json;
         this.localDomain = localDomain; this.agentCallsPerHour = Math.max(1, agentCallsPerHour);
     }
 
-    /** Cached analysis for one message, or {@code null} when it has never been analysed. */
+    /** Cached analysis for one message plus the caller's current key status. */
     public Map<String, Object> view(Long accountId, Long entryId) {
         MailboxEntry entry = own(accountId, entryId);
         AiAnalysis cached = analyses.findByAccountIdAndMessageId(accountId, entry.messageId).orElse(null);
+        Map<String, Object> key = settings.summary(accountId);
         LinkedHashMap<String, Object> result = new LinkedHashMap<>();
         result.put("analysis", cached == null ? null : view(cached));
-        result.put("aiConfigured", agent.configured());
-        result.put("model", agent.model());
+        result.put("aiConfigured", key.get("configured"));
+        result.put("provider", key.get("provider"));
+        result.put("providerLabel", key.get("providerLabel"));
+        result.put("model", key.get("model"));
+        result.put("maskedKey", key.get("maskedKey"));
         result.put("agentRemaining", remaining(accountId));
         return result;
     }
 
-    /** Runs the offline baseline ({@code rules}) or the DeepSeek agent ({@code agent}) and caches it. */
+    /** Runs the offline baseline ({@code rules}) or the agent on this user's key ({@code agent}). */
     public Map<String, Object> analyze(Long accountId, Long entryId, String mode) {
         MailboxEntry entry = own(accountId, entryId);
         MailMessage message = messages.findById(entry.messageId).orElseThrow(ApiError::missing);
@@ -67,17 +73,14 @@ public class MailAiService {
 
         MailAiAgent.Result result;
         if ("agent".equals(mode)) {
-            if (!agent.configured()) {
-                result = new MailAiAgent.Result(baseline.riskLevel(), baseline.riskScore(), baseline.category(),
-                    baseline.summary(), baseline.reasons(), baseline.keywords(), "RULES", "",
-                    "未配置 DEEPSEEK_API_KEY，本次使用本地规则引擎", List.of());
-            } else {
-                consumeAgentQuota(accountId);
-                result = agent.analyze(message, files, baseline);
-            }
+            Optional<AiCredentials> credentials = settings.credentials(accountId);
+            if (credentials.isEmpty())
+                throw new ApiError(400, "尚未配置 AI 密钥：请到“账户设置 → AI 服务密钥”填写并保存后再研判");
+            consumeAgentQuota(accountId);
+            result = agent.analyze(credentials.get(), message, files, baseline);
         } else {
             result = new MailAiAgent.Result(baseline.riskLevel(), baseline.riskScore(), baseline.category(),
-                baseline.summary(), baseline.reasons(), baseline.keywords(), "RULES", "", null, List.of());
+                baseline.summary(), baseline.reasons(), baseline.keywords(), "RULES", null, null, null, List.of());
         }
 
         persist(accountId, message.id, result);
@@ -109,6 +112,7 @@ public class MailAiService {
         row.reasonsJson = write(result.reasons());
         row.keywordsJson = write(result.keywords());
         row.engine = result.engine();
+        row.provider = result.provider();
         row.model = result.model();
         row.note = result.note();
         row.updatedAt = Instant.now();
@@ -127,6 +131,9 @@ public class MailAiService {
         value.put("keywords", read(analysis.keywordsJson,
             new TypeReference<List<AiRules.Keyword>>() {}, List.of()));
         value.put("engine", analysis.engine);
+        value.put("provider", analysis.provider);
+        AiProviders.Provider provider = analysis.provider == null ? null : AiProviders.byIdOrNull(analysis.provider);
+        value.put("providerLabel", provider == null ? null : provider.label());
         value.put("model", analysis.model);
         value.put("note", analysis.note);
         value.put("createdAt", analysis.createdAt);

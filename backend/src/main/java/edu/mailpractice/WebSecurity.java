@@ -46,6 +46,8 @@ public class WebSecurity implements WebMvcConfigurer {
                         limit("account:" + account.id + ":send", 20, 60_000, "发信频繁，请稍后重试");
                     if (path.matches("/api/mail/\\d+/ai"))
                         limit("account:" + account.id + ":ai", 30, 60_000, "AI 分析请求频繁，请稍后重试");
+                    if (path.equals("/api/ai/settings"))
+                        limit("account:" + account.id + ":ai-key", 10, 60_000, "密钥设置操作频繁，请稍后重试");
                 }
                 request.setAttribute("token", token); return true;
             }

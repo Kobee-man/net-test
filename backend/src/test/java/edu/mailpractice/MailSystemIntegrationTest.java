@@ -248,8 +248,8 @@ class MailSystemIntegrationTest {
         var listed=mail.list(b.id,"INBOX","","",null,null,0);
         assertThat(listed.get("total")).isEqualTo(1L);
         List<String> listing=List.copyOf(SqlCapture.SQL.get());
-        // 2 content queries + 1 cached AI-risk lookup for the visible page; still bounded and body-free.
-        assertThat(listing).hasSizeLessThanOrEqualTo(4);
+        // entries + summary projection + one cached AI-risk lookup for the visible page; body stays unread.
+        assertThat(listing).hasSizeLessThanOrEqualTo(3);
         assertThat(listing).noneMatch(s -> s.contains(".body"));
         SqlCapture.SQL.get().clear(); mail.counts(b.id);
         assertThat(SqlCapture.SQL.get()).hasSize(4).allMatch(s -> s.contains("count("));

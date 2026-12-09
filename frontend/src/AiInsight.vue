@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { api, type AiAnalysis, type AiView } from './api'
 
 const props = defineProps<{ mailId: number }>()
+const emit = defineEmits<{ configure: [] }>()
 const analysis = ref<AiAnalysis | null>(null)
-const configured = ref(false)
+const configured = ref(false), providerLabel = ref(''), model = ref(''), maskedKey = ref('')
 const loading = ref(false), deepLoading = ref(false), error = ref(''), copied = ref(false)
 const trace = ref<string[]>([])
 let ticket = 0
@@ -15,10 +16,20 @@ const keywordsText = computed(() => (analysis.value?.keywords || []).map(item =>
 const engineText = computed(() => {
   const value = analysis.value
   if (!value) return ''
-  return value.engine === 'DEEPSEEK' ? `DeepSeek ${value.model || ''}`.trim() : '本地规则引擎'
+  if (value.engine === 'RULES') return '本地规则引擎'
+  const label = value.providerLabel || providerLabel.value || (value.engine === 'DEEPSEEK' ? 'DeepSeek' : 'AI')
+  const name = value.model || model.value
+  return name ? `${label} · ${name}` : label
 })
 const traceLabels: Record<string, string> = {
   sender_profile: '发件人画像', inspect_links: '链接检查', extract_keywords: '关键词候选', rule_baseline: '本地规则',
+}
+
+function applyKeyStatus(result: AiView) {
+  configured.value = result.aiConfigured
+  providerLabel.value = result.providerLabel || ''
+  model.value = result.model || ''
+  maskedKey.value = result.maskedKey || ''
 }
 
 async function load() {
@@ -27,7 +38,7 @@ async function load() {
   try {
     const result = await api<AiView>(`/mail/${props.mailId}/ai`)
     if (current !== ticket) return
-    configured.value = result.aiConfigured
+    applyKeyStatus(result)
     analysis.value = result.analysis
     if (!result.analysis) await runBaseline(current)
   } catch (e) {
@@ -42,7 +53,7 @@ async function runBaseline(current: number) {
   try {
     const result = await api<AiView>(`/mail/${props.mailId}/ai`, 'POST', { mode: 'rules' })
     if (current !== ticket) return
-    configured.value = result.aiConfigured
+    applyKeyStatus(result)
     analysis.value = result.analysis
   } catch (e) {
     if (current === ticket) error.value = (e as Error).message
@@ -50,13 +61,13 @@ async function runBaseline(current: number) {
 }
 
 async function deepAnalyze() {
-  if (deepLoading.value) return
+  if (deepLoading.value || !configured.value) return
   const current = ticket
   deepLoading.value = true; error.value = ''
   try {
     const result = await api<AiView>(`/mail/${props.mailId}/ai`, 'POST', { mode: 'agent' })
     if (current !== ticket) return
-    configured.value = result.aiConfigured
+    applyKeyStatus(result)
     analysis.value = result.analysis
     trace.value = result.trace || []
   } catch (e) {
@@ -92,7 +103,7 @@ watch(() => props.mailId, load, { immediate: true })
       <div class="score-track" role="img" :aria-label="`风险分 ${analysis.riskScore} / 100`">
         <span :style="{ width: Math.min(100, Math.max(2, analysis.riskScore)) + '%' }"></span>
       </div>
-      <p class="ai-category">{{ analysis.category }} · {{ engineText }}</p>
+      <p class="ai-category">{{ analysis.category }}</p>
       <ul v-if="analysis.reasons.length" class="ai-reasons">
         <li v-for="reason in analysis.reasons" :key="reason">{{ reason }}</li>
       </ul>
@@ -102,16 +113,18 @@ watch(() => props.mailId, load, { immediate: true })
         </span>
       </div>
       <footer class="ai-foot">
-        <span class="ai-engine">{{ configured ? '可用 AI 深度研判' : '未配置模型密钥，仅本地规则' }}</span>
+        <span class="ai-engine">{{ engineText }}<template v-if="configured && maskedKey && analysis.engine !== 'RULES'"> · {{ maskedKey }}</template></span>
         <div class="ai-actions">
-          <button class="ai-action primary-action" type="button" :disabled="deepLoading" @click="deepAnalyze">
+          <button v-if="configured" class="ai-action primary-action" type="button" :disabled="deepLoading" @click="deepAnalyze">
             {{ deepLoading ? 'AI 研判中…' : 'AI 深度研判' }}
           </button>
+          <button v-else class="ai-action primary-action" type="button" @click="emit('configure')">配置密钥以启用 AI</button>
           <button class="ai-action" type="button" :disabled="!analysis.keywords.length" @click="copyKeywords">
             {{ copied ? '已复制' : '复制关键词' }}
           </button>
         </div>
       </footer>
+      <p v-if="!configured" class="ai-note">本地规则与关键词不需要密钥。AI 深度研判使用你自己的平台密钥并按平台计费，可到“账户设置 → AI 服务密钥”配置。</p>
       <p v-if="analysis.note" class="ai-note">{{ analysis.note }}</p>
       <p v-if="trace.length" class="ai-note">Agent 已调用：{{ trace.map(item => traceLabels[item] || item).join(' · ') }}</p>
     </template>

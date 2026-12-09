@@ -217,3 +217,20 @@ CREATE TABLE `mail_ai_analyses` (
   UNIQUE KEY `uk_ai_owner_message` (`account_id`,`message_id`),
   KEY `idx_ai_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+-- 008: per-user AI provider keys (bring your own key) and provider label on cached analyses.
+-- Apply docs/migrations/008-mysql-ai-settings.sql to an existing instance.
+CREATE TABLE `mail_ai_settings` (
+  `account_id` BIGINT NOT NULL,
+  `provider` VARCHAR(24) COLLATE utf8mb4_0900_bin NOT NULL,
+  `model` VARCHAR(100) COLLATE utf8mb4_0900_bin NOT NULL,
+  `encrypted_key` VARCHAR(2000) COLLATE utf8mb4_0900_bin NOT NULL,
+  `key_hint` VARCHAR(8) COLLATE utf8mb4_0900_bin NOT NULL,
+  `created_at` DATETIME(6) DEFAULT NULL,
+  `updated_at` DATETIME(6) DEFAULT NULL,
+  `verified_at` DATETIME(6) DEFAULT NULL,
+  PRIMARY KEY (`account_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+ALTER TABLE `mail_ai_analyses`
+  ADD COLUMN `provider` VARCHAR(24) COLLATE utf8mb4_0900_bin DEFAULT NULL AFTER `engine`;
+UPDATE `mail_ai_analyses` SET `engine` = 'AI' WHERE `engine` = 'DEEPSEEK';

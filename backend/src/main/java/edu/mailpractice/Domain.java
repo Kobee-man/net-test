@@ -166,9 +166,23 @@ public final class Domain {
         @Lob public String reasonsJson;
         @Lob public String keywordsJson;
         @Column(nullable = false, length = 16) public String engine = "RULES";
+        @Column(length = 24) public String provider;
         @Column(length = 60) public String model;
         @Column(length = 200) public String note;
         public Instant createdAt = Instant.now();
         public Instant updatedAt = Instant.now();
+    }
+
+    /** One user's own AI provider key, encrypted with the project secret; never returned in clear. */
+    @Entity(name = "AiSetting") @Table(name = "mail_ai_settings")
+    public static class AiSetting {
+        @Id public Long accountId;
+        @Column(nullable = false, length = 24) public String provider;
+        @Column(nullable = false, length = 100) public String model;
+        @Column(nullable = false, length = 2000) public String encryptedKey;
+        @Column(nullable = false, length = 8) public String keyHint;
+        public Instant createdAt = Instant.now();
+        public Instant updatedAt = Instant.now();
+        public Instant verifiedAt;
     }
 }

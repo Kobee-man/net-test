@@ -16,49 +16,41 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Minimal DeepSeek chat-completions client (OpenAI-compatible wire format).
+ * OpenAI-compatible chat-completions client used with the caller's own provider key.
  *
- * <p>The key is read from configuration only ({@code DEEPSEEK_API_KEY} by default), is never logged and
- * never persisted. When no key is configured {@link #configured()} is false and callers fall back to the
- * offline rule engine instead of failing the request.
+ * <p>Base URL and model come from the provider catalog plus the user's saved settings; the key is supplied
+ * per request and is never logged. Errors expose only the HTTP status so an upstream body cannot echo the
+ * key or the mail content back into the UI.
  */
 @Component
-public class DeepSeekClient {
+public class AiChatClient {
     private final ObjectMapper json;
     private final HttpClient http;
-    private final String apiKey;
-    private final String baseUrl;
-    private final String model;
     private final Duration timeout;
 
-    public DeepSeekClient(ObjectMapper json,
-                          @Value("${mail-system.ai.api-key:}") String apiKey,
-                          @Value("${mail-system.ai.base-url:https://api.deepseek.com}") String baseUrl,
-                          @Value("${mail-system.ai.model:deepseek-chat}") String model,
-                          @Value("${mail-system.ai.timeout-seconds:45}") int timeoutSeconds) {
+    public AiChatClient(ObjectMapper json, @Value("${mail-system.ai.timeout-seconds:45}") int timeoutSeconds) {
         this.json = json;
-        this.apiKey = apiKey == null ? "" : apiKey.strip();
-        this.baseUrl = baseUrl == null || baseUrl.isBlank() ? "https://api.deepseek.com" : baseUrl.strip();
-        this.model = model == null || model.isBlank() ? "deepseek-chat" : model.strip();
         this.timeout = Duration.ofSeconds(Math.max(5, Math.min(120, timeoutSeconds)));
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     }
 
-    public boolean configured() { return !apiKey.isEmpty(); }
+    public JsonNode chat(AiCredentials credentials, List<Map<String, Object>> messages,
+                         List<Map<String, Object>> tools, boolean jsonMode) throws AiUnavailable {
+        return chat(credentials, messages, tools, jsonMode, 900);
+    }
 
-    public String model() { return model; }
+    /** Cheap validation call used when saving a key: one short reply, no mail content involved. */
+    public void verify(AiCredentials credentials) throws AiUnavailable {
+        chat(credentials, List.of(Map.of("role", "user", "content", "仅回复 ok")), null, false, 4);
+    }
 
-    /**
-     * One chat completion. {@code tools} may be null; {@code jsonMode} requests a JSON object reply.
-     * Returns the assistant message node so callers can inspect {@code tool_calls}.
-     */
-    public JsonNode chat(List<Map<String, Object>> messages, List<Map<String, Object>> tools, boolean jsonMode)
-        throws AiUnavailable {
+    private JsonNode chat(AiCredentials credentials, List<Map<String, Object>> messages,
+                          List<Map<String, Object>> tools, boolean jsonMode, int maxTokens) throws AiUnavailable {
         Map<String, Object> payload = new java.util.LinkedHashMap<>();
-        payload.put("model", model);
+        payload.put("model", credentials.model());
         payload.put("messages", messages);
         payload.put("temperature", 0.1);
-        payload.put("max_tokens", 900);
+        payload.put("max_tokens", maxTokens);
         payload.put("stream", false);
         if (tools != null && !tools.isEmpty()) {
             payload.put("tools", tools);
@@ -68,11 +60,11 @@ public class DeepSeekClient {
 
         HttpRequest request;
         try {
-            request = HttpRequest.newBuilder(URI.create(baseUrl.replaceAll("/+$", "") + "/chat/completions"))
+            request = HttpRequest.newBuilder(URI.create(credentials.baseUrl().replaceAll("/+$", "") + "/chat/completions"))
                 .timeout(timeout)
                 .header("Content-Type", "application/json; charset=utf-8")
                 .header("Accept", "application/json")
-                .header("Authorization", "Bearer " + apiKey)
+                .header("Authorization", "Bearer " + credentials.apiKey())
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload), StandardCharsets.UTF_8))
                 .build();
         } catch (Exception invalid) {
@@ -83,22 +75,21 @@ public class DeepSeekClient {
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (HttpTimeoutException timeoutError) {
-            throw new AiUnavailable("AI 服务响应超时");
+            throw new AiUnavailable("AI 平台响应超时");
         } catch (java.io.IOException io) {
-            throw new AiUnavailable("无法连接 AI 服务");
+            throw new AiUnavailable("无法连接 AI 平台，请检查网络");
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new AiUnavailable("AI 请求被取消");
         }
 
         if (response.statusCode() != 200) {
-            // Status only: the upstream body could echo request content or key fragments.
-            throw new AiUnavailable("AI 服务返回状态 " + response.statusCode());
+            throw new AiUnavailable(message(response.statusCode()));
         }
         try {
             JsonNode root = json.readTree(response.body());
             JsonNode choices = root.path("choices");
-            if (!choices.isArray() || choices.isEmpty()) throw new AiUnavailable("AI 服务未返回结果");
+            if (!choices.isArray() || choices.isEmpty()) throw new AiUnavailable("AI 平台未返回结果");
             return choices.get(0).path("message");
         } catch (AiUnavailable unavailable) {
             throw unavailable;
@@ -107,7 +98,17 @@ public class DeepSeekClient {
         }
     }
 
-    /** Raised for any upstream problem; the service converts it into the offline rule fallback. */
+    private String message(int status) {
+        return switch (status) {
+            case 400 -> "请求被平台拒绝（400），请检查模型名";
+            case 401, 403 -> "密钥无效、已过期或无权使用该模型（" + status + "）";
+            case 404 -> "模型名或接口地址不正确（404）";
+            case 429 -> "平台限流或账户额度不足（429）";
+            default -> status >= 500 ? "AI 平台暂时不可用（" + status + "）" : "AI 平台返回状态 " + status;
+        };
+    }
+
+    /** Raised for any upstream problem; callers degrade to the offline rules or show the message on save. */
     public static class AiUnavailable extends RuntimeException {
         public AiUnavailable(String message) { super(message); }
     }

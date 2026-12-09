@@ -102,4 +102,5 @@ public class Repositories {
         Optional<AiAnalysis> findByAccountIdAndMessageId(Long accountId, String messageId);
         List<AiAnalysis> findByAccountIdAndMessageIdIn(Long accountId, Collection<String> messageIds);
     }
+    public interface AiSettings extends JpaRepository<AiSetting, Long> {}
 }

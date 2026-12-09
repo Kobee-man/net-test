@@ -5,7 +5,7 @@
 ## 当前部署
 
 - MySQL 8.0.45，项目专用持久化实例，数据库`mail_system`。
-- 地址`127.0.0.1:54606`，应用用户名`mail_app`，只授予该库SELECT/INSERT/UPDATE/DELETE权限。
+- 地址`127.0.0.1:55432`，应用用户名`mail_app`，只授予该库SELECT/INSERT/UPDATE/DELETE权限。（2026-12-09：原 54606 落入 Windows 动态端口保留区导致无法绑定，仅修改端口，数据目录与账号未变；实际端口始终以 `data/mysql-runtime.json` 为准。）
 - 数据目录和随机口令保存在本机`data/mysql-runtime.json`；文件只允许当前Windows账户访问，不在Git中提交，不把口令写进聊天或报告。
 - 服务端数据目录位于`%LOCALAPPDATA%/MailPractice/mysql-<实例ID>/db`，使用ASCII路径；不是临时测试实例，重启应用不会重新初始化数据库。
 - 现有MySQL80继续使用原3306端口，本次没有访问、停用或修改该实例。
@@ -61,7 +61,7 @@ python scripts/mysql-runtime.py stop
 
 ## 数据库工具连接
 
-Navicat、DBeaver或MySQL Workbench使用主机`127.0.0.1`、端口`54606`、数据库`mail_system`、用户名`mail_app`。密码在本机私有配置的`password`字段中；仅在本机查看和填写，不复制到聊天、截图或报告。应用用户无建表/删表权限，数据库结构维护使用私有root凭据并在备份后单独执行。
+Navicat、DBeaver或MySQL Workbench使用主机`127.0.0.1`、端口`55432`（以`data/mysql-runtime.json`为准）、数据库`mail_system`、用户名`mail_app`。密码在本机私有配置的`password`字段中；仅在本机查看和填写，不复制到聊天、截图或报告。应用用户无建表/删表权限，数据库结构维护使用私有root凭据并在备份后单独执行。
 
 连接仅开放本机。当前回环MySQL连接使用本机随机凭据和非TLS连接；如数据库部署到另一台主机，应改为验证证书的TLS连接。外部QQ SMTP/IMAP仍强制TLS，与本机数据库连接配置无关。
 

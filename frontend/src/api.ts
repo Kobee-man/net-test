@@ -8,10 +8,23 @@ export interface AiKeyword { term: string; count: number; weight: number }
 export type RiskLevel = 'SAFE' | 'SUSPICIOUS' | 'PHISHING'
 export interface AiAnalysis {
   messageId: string; riskLevel: RiskLevel; riskScore: number; category?: string; summary?: string
-  reasons: string[]; keywords: AiKeyword[]; engine: 'RULES' | 'DEEPSEEK'; model?: string
+  reasons: string[]; keywords: AiKeyword[]; engine: 'RULES' | 'AI' | 'DEEPSEEK'
+  provider?: string | null; providerLabel?: string | null; model?: string | null
   note?: string; createdAt?: string; updatedAt?: string
 }
-export interface AiView { analysis: AiAnalysis | null; aiConfigured: boolean; model: string; agentRemaining?: number; trace?: string[] }
+export interface AiView {
+  analysis: AiAnalysis | null; aiConfigured: boolean
+  provider?: string | null; providerLabel?: string | null; model?: string | null; maskedKey?: string | null
+  agentRemaining?: number; trace?: string[]
+}
+export interface AiProvider {
+  id: string; label: string; baseUrl: string; defaultModel: string; keyUrl: string; keySteps: string
+}
+export interface AiSettingsView {
+  configured: boolean; provider?: string | null; providerLabel?: string | null; model?: string | null
+  maskedKey?: string | null; updatedAt?: string | null; verifiedAt?: string | null
+  verifyOnSave: boolean; providers: AiProvider[]
+}
 export interface Compose { draftId?: string; recipients: string; subject: string; body: string; attachments: FileItem[]; inReplyTo?: string }
 export interface Page { items: Mail[]; total: number; pages: number; page: number }
 

@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-09T14:35:11+08:00",
+  "purpose": "每个用户自带密钥（BYOK）下的真实平台调用验收；合成邮箱与合成钓鱼样例",
+  "engine": "AI",
+  "provider": "deepseek",
+  "providerLabel": "DeepSeek 深度求索",
+  "model": "deepseek-chat",
+  "masked_key": "••••5247",
+  "elapsed_ms": 7915,
+  "riskLevel": "PHISHING",
+  "riskScore": 70,
+  "category": "钓鱼诈骗邮件",
+  "summary": "冒充财务处以奖学金退款为名，诱导点击IP地址非HTTPS链接，索要银行卡号、密码、验证码并转账500元手续费，用冻结与起诉话术施压，属典型钓鱼诈骗。",
+  "reasons": [
+    "链接 http://192.168.10.9/verify 使用IP地址且未启用HTTPS，为典型钓鱼收集页",
+    "以奖学金退款为名要求先缴保证金、转账500元手续费，属先付费诈骗",
+    "索要银行卡号、密码与验证码，正规机构绝不会索取密码或验证码",
+    "使用24小时内冻结停用、移交法务起诉、取消资格等限时威胁话术",
+    "发件人虽为站内 campus.test 账号，但 ai.demo 与财务处身份不符，疑似盗用或伪造"
+  ],
+  "keywords": [
+    "奖学金退款",
+    "账户验证",
+    "保证金",
+    "手续费500元",
+    "银行卡密码",
+    "验证码",
+    "账户冻结",
+    "192.168.10.9"
+  ],
+  "tools_called": [
+    "sender_profile",
+    "inspect_links",
+    "extract_keywords",
+    "rule_baseline"
+  ],
+  "tools_available": [
+    "sender_profile",
+    "inspect_links",
+    "extract_keywords",
+    "rule_baseline"
+  ],
+  "key_source": "用户在账户设置中保存的个人平台密钥；AES-GCM 加密入库，验证与本次调用后已删除",
+  "saved_response_contains_raw_key": false,
+  "analysis_response_contains_raw_key": false,
+  "aiConfigured": true,
+  "agentRemaining": 34,
+  "note": "模型结论与本地规则同级（PHISHING/70），未触发保守上调；输出字段均按上限校验。"
+}

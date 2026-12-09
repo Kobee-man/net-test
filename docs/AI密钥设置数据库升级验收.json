@@ -1,0 +1,65 @@
+{
+  "checked_at": "2026-12-09T14:28:27.972961+08:00",
+  "passed": true,
+  "original_tables_and_columns_unchanged": true,
+  "backup_before_upgrade": true,
+  "tables_before": 11,
+  "tables_after": 12,
+  "new_table": "mail_ai_settings",
+  "new_table_columns": [
+    "account_id",
+    "provider",
+    "model",
+    "encrypted_key",
+    "key_hint",
+    "created_at",
+    "updated_at",
+    "verified_at"
+  ],
+  "analysis_rows_preserved": 1,
+  "analysis_engine_normalized": true,
+  "historical_hashes": {
+    "mail_contacts": {
+      "rows": 32,
+      "sha256": "9dacd0f3c26622c528470fa36813a712d3e3f5a06572bf602cf6dae80d457f54"
+    },
+    "mailbox_entries": {
+      "rows": 743,
+      "sha256": "620754412d608cb4b75677c1283b1f80781328591e11577a766ef599690f7761"
+    },
+    "login_sessions": {
+      "rows": 100,
+      "sha256": "e06eab1fdd09af7f4aea2124faeaff6e77a9949e9d559424cb4e51aa7ac3f0d9"
+    },
+    "mail_attachments": {
+      "rows": 73,
+      "sha256": "4551210b18dee2beaeb1d2d3fcbd8e7c38b3e01ecdb8ca8523a2f61e05a1e679"
+    },
+    "delivery_jobs": {
+      "rows": 128,
+      "sha256": "337cfaa7a5647d2fb9463d78d68cf9c41a8f03d7e358461abf259a470ecf7a37"
+    },
+    "mail_drafts": {
+      "rows": 29,
+      "sha256": "3dd2295e3df18410fb8a3204891869229be35802d6a881447e695cddeacee70f"
+    },
+    "mailbox_bindings": {
+      "rows": 1,
+      "sha256": "207117f47c3e4594837c0b1cd38d426f170ff497e36e10779c2c8ad03dbb567e"
+    },
+    "mail_accounts": {
+      "rows": 129,
+      "sha256": "6f8e420c39e03482717566aac6a4dfec6fd4fe95de8231a659868598558da142"
+    },
+    "mail_messages": {
+      "rows": 582,
+      "sha256": "66abd26001fcaa376a650f1a4873fa700b87f5c5ea4be19d84d596d05ee6a421"
+    },
+    "admin_audits": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "database_was_running": false,
+  "application_remained_stopped": true
+}

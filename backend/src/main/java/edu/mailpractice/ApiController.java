@@ -18,14 +18,15 @@ public class ApiController {
     private final DraftService drafts; private final StorageService storage;
     private final DeliveryService delivery; private final ExternalMailboxService external;
     private final Repositories.Accounts accounts; private final Repositories.Contacts contacts; private final CaptchaService captcha;
-    private final WebSecurity security; private final MailAiService ai;
+    private final WebSecurity security; private final MailAiService ai; private final AiSettingsService aiSettings;
     public ApiController(AuthService auth, MailService mail, SubmissionService submission, DraftService drafts,
         StorageService storage, Repositories.Accounts accounts, Repositories.Contacts contacts,
         DeliveryService delivery, ExternalMailboxService external, CaptchaService captcha, WebSecurity security,
-        MailAiService ai) {
+        MailAiService ai, AiSettingsService aiSettings) {
         this.auth = auth; this.mail = mail; this.submission = submission; this.drafts = drafts;
         this.storage = storage; this.accounts = accounts; this.contacts = contacts;
-        this.delivery=delivery; this.external=external; this.captcha=captcha; this.security=security; this.ai=ai;
+        this.delivery=delivery; this.external=external; this.captcha=captcha; this.security=security;
+        this.ai=ai; this.aiSettings=aiSettings;
     }
     public record Register(@NotBlank @Size(max=254) String email, @NotBlank @Size(max=80) String displayName,
         @NotBlank @Size(max=72) String password, @NotBlank @Size(max=100) String captchaId,
@@ -91,6 +92,18 @@ public class ApiController {
     @PostMapping("/mail/{id}/ai") public Object aiAnalyze(@RequestAttribute Account account, @PathVariable Long id,
         @Valid @RequestBody(required = false) AiRequest body) {
         return ai.analyze(account.id, id, body == null || body.mode() == null ? "rules" : body.mode());
+    }
+    public record AiKeyInput(@NotBlank @Size(max=24) String provider, @Size(max=100) String model,
+        @Size(max=512) String apiKey) {}
+    @GetMapping("/ai/settings") public Object aiSettingsView(@RequestAttribute Account account) {
+        return aiSettings.view(account.id);
+    }
+    @PutMapping("/ai/settings") public Object aiSettingsSave(@RequestAttribute Account account,
+        @Valid @RequestBody AiKeyInput body) {
+        return aiSettings.save(account.id, body.provider(), body.model(), body.apiKey());
+    }
+    @DeleteMapping("/ai/settings") public Object aiSettingsDelete(@RequestAttribute Account account) {
+        return aiSettings.remove(account.id);
     }
     @GetMapping("/deliveries") public Object deliveries(@RequestAttribute Account account) { return delivery.list(account.id); }
     @GetMapping("/deliveries/{id}") public Object delivery(@RequestAttribute Account account, @PathVariable String id) { return delivery.own(account.id,id); }

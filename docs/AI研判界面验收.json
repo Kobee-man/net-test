@@ -1,0 +1,81 @@
+{
+  "checked_at": "2026-12-09T14:14:22.383+08:00",
+  "base_url": "http://127.0.0.1:5173",
+  "passed": true,
+  "desktop": {
+    "label": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 960
+    },
+    "badge": "钓鱼",
+    "pill": "疑似钓鱼 · 70",
+    "summary": "站内账号发来的奖学金退款邮件，诱导点击IP地址HTTP链接，索要银行卡号、密码、验证码并转账500元手续费，还以冻结账户、法务起诉施压，属典型钓鱼诈骗。",
+    "engine": "DeepSeek deepseek-chat",
+    "keywords": [
+      "奖学金退款",
+      "账户验证",
+      "保证金",
+      "手续费500元",
+      "银行卡号",
+      "验证码",
+      "账户冻结",
+      "法务起诉"
+    ],
+    "reasons": [
+      "链接使用IP地址且未启用HTTPS，存在明显风险特征",
+      "索要银行卡号、密码与验证码，正规退款不会要求提供",
+      "要求先转账500元手续费，属典型退款诈骗话术",
+      "以24小时内冻结停用、法务起诉、取消资格施压",
+      "发件人虽为站内账号，但站内身份不能作为可信依据"
+    ],
+    "deepNote": "Agent 已调用：发件人画像 · 链接检查 · 关键词候选 · 本地规则",
+    "agentTrace": "Agent 已调用：发件人画像 · 链接检查 · 关键词候选 · 本地规则",
+    "consoleErrors": [],
+    "screenshots": [
+      "ai-risk-list-desktop.png",
+      "ai-insight-desktop.png",
+      "ai-insight-card-desktop.png",
+      "ai-insight-deep-desktop.png"
+    ]
+  },
+  "mobile": {
+    "label": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "badge": "钓鱼",
+    "pill": "疑似钓鱼 · 70",
+    "summary": "冒充财务处以奖学金退款为名，诱导点击IP地址的HTTP链接，索要银行卡号、密码、验证码并转账500元手续费，同时以冻结账户、法务起诉施压，属典型钓鱼诈骗。",
+    "engine": "DeepSeek deepseek-chat",
+    "keywords": [
+      "奖学金退款",
+      "账户验证",
+      "保证金",
+      "手续费500元",
+      "银行卡密码",
+      "验证码",
+      "账户冻结",
+      "法务起诉"
+    ],
+    "reasons": [
+      "链接使用IP地址且未启用HTTPS，存在明显风险特征",
+      "索要银行卡号、密码与验证码，正规退款不会要求提供密码",
+      "要求先缴纳500元保证金和手续费，属典型退款诈骗话术",
+      "以24小时内冻结停用、移交法务起诉、取消资格施压催促",
+      "自称财务处王老师，但发件账号为ai.demo，与身份不符",
+      "本地规则命中钓鱼链接、资金用语、索要凭据及威胁话术"
+    ],
+    "deepNote": "Agent 已调用：发件人画像 · 链接检查 · 关键词候选 · 本地规则",
+    "agentTrace": "Agent 已调用：发件人画像 · 链接检查 · 关键词候选 · 本地规则",
+    "consoleErrors": [],
+    "screenshots": [
+      "ai-risk-list-mobile.png",
+      "ai-insight-mobile.png",
+      "ai-insight-card-mobile.png",
+      "ai-insight-deep-mobile.png"
+    ]
+  },
+  "scope": "Local Vite app + real backend + project MySQL, synthetic mailbox; no real external mailbox was contacted."
+}
