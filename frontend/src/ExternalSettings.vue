@@ -24,7 +24,16 @@ async function bind() {
   })
   secret.value = ''
 }
-async function sync(b: Binding) { await run(async () => { const r = await api<{ imported: number }>(`/mailbox-bindings/${b.id}/sync`, 'POST'); await load(); notice.value = `${b.email} 本批导入 ${r.imported} 封，可继续同步后续邮件` }) }
+async function sync(b: Binding) {
+  await run(async () => {
+    const r = await api<{ imported: number; skipped: number; more: boolean; remaining: number }>(`/mailbox-bindings/${b.id}/sync`, 'POST')
+    await load()
+    const skipped = r.skipped > 0 ? `，跳过 ${r.skipped} 封（超过16MB或无法解析）` : ''
+    notice.value = r.more
+      ? `${b.email} 本次导入 ${r.imported} 封${skipped}；还有 ${r.remaining} 封将自动继续同步`
+      : `${b.email} 收件箱已同步完成，本次导入 ${r.imported} 封${skipped}`
+  })
+}
 async function activate(b: Binding) { await run(async () => { await api(`/mailbox-bindings/${b.id}/activate`, 'POST'); await load(); notice.value = `当前邮箱已切换为 ${b.email}，新建外发邮件默认使用此邮箱` }) }
 async function toggleSync(b: Binding) { await run(async () => { await api(`/mailbox-bindings/${b.id}/auto-sync`, 'PATCH', { enabled: !b.autoSyncEnabled }); await load(); notice.value = b.autoSyncEnabled ? '此邮箱已暂停自动同步，仍可手动同步' : '此邮箱已开启自动同步' }) }
 async function unbind(b: Binding) { await run(async () => { await api(`/mailbox-bindings/${b.id}`, 'DELETE'); await load(); if (editingId.value === b.id) cancelEdit(); notice.value = '已解除此邮箱绑定，历史邮件保留' }) }

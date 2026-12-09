@@ -47,25 +47,50 @@ public class MailService {
         Address[] headers = mime.getFrom();
         if (headers == null || headers.length != 1 || !(headers[0] instanceof InternetAddress from)
             || !sender.equalsIgnoreCase(from.getAddress())) throw ApiError.bad("From头与认证发件人不一致");
-        MailMessage m = ingest(senderId, sender, targets.stream().map(a -> a.email).collect(Collectors.joining(",")), mime, key);
-        for (Account target : targets) addEntry(target.id, m.id, "INBOX", false);
-        addEntry(senderId, m.id, "SENT", true);
+        Instant when = resolveMailDate(sentDate(mime), null);
+        MailMessage m = ingest(senderId, sender, targets.stream().map(a -> a.email).collect(Collectors.joining(",")), mime, key, when);
+        for (Account target : targets) addEntry(target.id, m.id, "INBOX", false, when);
+        addEntry(senderId, m.id, "SENT", true, when);
         entries.flush(); attachments.flush();
     }
     @Transactional(rollbackFor = Exception.class)
     public boolean importExternal(Long uid, String recipients, byte[] raw, String key, boolean sent) throws Exception {
+        return importExternal(uid, recipients, raw, key, sent, null);
+    }
+    /**
+     * Stores one remote message. {@code internalDate} is the remote receipt time (IMAP INTERNALDATE) and is null when
+     * the caller cannot supply one. Inbox ordering uses the returned timestamp, so it must never be the moment the
+     * import ran — otherwise one batch gives every message the same time and the order is decided by import order.
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean importExternal(Long uid, String recipients, byte[] raw, String key, boolean sent, Instant internalDate) throws Exception {
         accounts.lock(uid).filter(a -> a.active && !a.banned).orElseThrow(ApiError::missing);
         if (messages.existsByDeliveryKey(key)) return false;
         MimeMessage mime = new MimeMessage(Session.getInstance(new Properties()), new ByteArrayInputStream(raw));
         Address[] from = mime.getFrom();
         String sender = from != null && from.length > 0 && from[0] instanceof InternetAddress address ? address.getAddress() : "unknown@invalid";
         if (sender.length() > 254) throw ApiError.bad("外部发件地址过长");
-        MailMessage m = ingest(uid, sender, recipients, mime, key);
-        addEntry(uid, m.id, sent ? "SENT" : "INBOX", sent);
+        Instant when = resolveMailDate(sentDate(mime), internalDate);
+        MailMessage m = ingest(uid, sender, recipients, mime, key, when);
+        addEntry(uid, m.id, sent ? "SENT" : "INBOX", sent, when);
         entries.flush(); attachments.flush(); return true;
     }
-    private MailMessage ingest(Long owner, String sender, String recipients, MimeMessage mime, String key) throws Exception {
+    /**
+     * The Date header first, because that is the timestamp the original mailbox and other clients show; the remote
+     * receipt time is the fallback for messages that carry no usable header. A future timestamp would pin a message
+     * above newer mail forever, so it is clamped to now.
+     */
+    static Instant resolveMailDate(Date header, Instant internalDate) {
+        Instant now = Instant.now();
+        Instant value = header != null ? header.toInstant() : internalDate != null ? internalDate : now;
+        return value.isAfter(now.plus(Duration.ofDays(1))) ? now : value;
+    }
+    static Date sentDate(MimeMessage mime) {
+        try { return mime.getSentDate(); } catch (Exception unparsable) { return null; }
+    }
+    private MailMessage ingest(Long owner, String sender, String recipients, MimeMessage mime, String key, Instant when) throws Exception {
         MailMessage m = new MailMessage(); m.sender = sender; m.recipients = recipients; m.deliveryKey = key;
+        m.receivedAt = when;
         m.subject = mime.getSubject() == null ? "（无主题）" : mime.getSubject();
         if (m.subject.length() > 300) throw ApiError.bad("主题不能超过300字符");
         String[] replyHeader = mime.getHeader("In-Reply-To");
@@ -80,9 +105,9 @@ public class MailService {
         for (ParsedFile file : parsed.files) storage.store(owner, m.id, file.name, file.type, file.bytes);
         return m;
     }
-    private void addEntry(Long uid, String messageId, String folder, boolean read) {
+    private void addEntry(Long uid, String messageId, String folder, boolean read, Instant when) {
         MailboxEntry e = new MailboxEntry(); e.accountId = uid; e.messageId = messageId;
-        e.folder = folder; e.originalFolder = folder; e.isRead = read; entries.save(e);
+        e.folder = folder; e.originalFolder = folder; e.isRead = read; e.createdAt = when; entries.save(e);
     }
     private void parsePart(Part part, ParsedMail result, int depth) throws Exception {
         if (depth > 12) throw ApiError.bad("MIME嵌套过深");
